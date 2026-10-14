@@ -1,47 +1,140 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { App } from "@capacitor/app"
+import { Capacitor } from "@capacitor/core"
 import { AnimatePresence, motion } from "motion/react"
-import { WelcomeScreen } from "@/components/practice/welcome-screen"
-import { OnboardingScreen } from "@/components/practice/onboarding-screen"
-import { HomeScreen } from "@/components/practice/home-screen"
-import { FinderScreen } from "@/components/practice/finder-screen"
+import { NowScreen } from "@/components/practice/now-screen"
 import { ResultsScreen } from "@/components/practice/results-screen"
+import { PracticeLibrary } from "@/components/practice/practice-library"
+import { isPracticeAvailable } from "@/lib/practice-availability"
 import { PracticeDetail } from "@/components/practice/practice-detail"
 import { FinishScreen } from "@/components/practice/finish-screen"
+import { PRACTICE_GUIDANCE } from "@/lib/practice-guidance"
+import { PRACTICES, type Feeling, type Goal, type Practice, type RecentEntry } from "@/lib/practice-data"
 import {
-  PRACTICES,
-  defaultOnboarding,
+  careNote,
+  deriveGoal,
+  isEligible,
+  createProfile,
+  fittingDuration,
   recommend,
-  type FinderAnswers,
-  type OnboardingData,
-  type Practice,
-  type Recommendation,
-  type RecentEntry,
-} from "@/lib/practice-data"
-
-type Screen = "welcome" | "onboarding" | "home" | "finder" | "results" | "detail" | "finish"
+  recordOutcome,
+  timeBudgetFor,
+  type NowAnswers,
+  type Profile,
+} from "@/lib/recommend"
+import { deriveLearned, loadAppState, saveAppState } from "@/lib/persistence"
+import { backTarget, type Screen } from "@/lib/navigation"
 
 export default function Page() {
-  const [screen, setScreen] = useState<Screen>("welcome")
-  const [onboarding, setOnboarding] = useState<OnboardingData>(defaultOnboarding)
-  const [answers, setAnswers] = useState<FinderAnswers>({})
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([])
+  const [screen, setScreen] = useState<Screen>("now")
+  const [hydrated, setHydrated] = useState(false)
+  const [profile, setProfile] = useState<Profile>(createProfile())
+  const [answers, setAnswers] = useState<NowAnswers>({})
+  const [askedAt, setAskedAt] = useState(0)
   const [active, setActive] = useState<{ practice: Practice; duration: number } | null>(null)
   const [detailOrigin, setDetailOrigin] = useState<Screen>("results")
+  const [detailInSession, setDetailInSession] = useState(false)
   const [recents, setRecents] = useState<RecentEntry[]>([])
+  const screenRef = useRef(screen)
+  const detailOriginRef = useRef(detailOrigin)
+  const detailInSessionRef = useRef(detailInSession)
 
-  const results = useMemo(() => recommendations, [recommendations])
+  /* Learned values are always derived from history so they cannot drift. */
+  const effectiveProfile = useMemo(() => deriveLearned(profile, recents), [profile, recents])
+
+  const recommendations = useMemo(
+    () => (askedAt ? recommend(answers, effectiveProfile, recents, askedAt, PRACTICES, true) : []),
+    [answers, effectiveProfile, recents, askedAt],
+  )
+
+  const timeBudget = timeBudgetFor(answers, effectiveProfile)
+
+  useEffect(() => { window.scrollTo(0, 0) }, [screen])
+
+  useEffect(() => {
+    let alive = true
+
+    void loadAppState().then((state) => {
+      if (!alive) return
+      setProfile(state.profile)
+      setRecents(state.recents)
+      setHydrated(true)
+    })
+
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!hydrated) return
+    void saveAppState({ profile, recents })
+  }, [hydrated, profile, recents])
+
+  useEffect(() => {
+    screenRef.current = screen
+    detailOriginRef.current = detailOrigin
+    detailInSessionRef.current = detailInSession
+  }, [detailInSession, detailOrigin, screen])
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined
+
+    let disposed = false
+    let removeListener: (() => Promise<void>) | undefined
+
+    void App.addListener("backButton", () => {
+      if (screenRef.current === "detail" && detailInSessionRef.current) {
+        setDetailInSession(false)
+        return
+      }
+      const target = backTarget(screenRef.current, detailOriginRef.current)
+      if (target) setScreen(target)
+      else void App.exitApp().catch(() => undefined)
+    })
+      .then((handle) => {
+        if (disposed) void handle.remove().catch(() => undefined)
+        else removeListener = () => handle.remove()
+      })
+      .catch(() => undefined)
+
+    return () => {
+      disposed = true
+      if (removeListener) void removeListener().catch(() => undefined)
+    }
+  }, [])
+
+  function chooseFeeling(feeling: Feeling) {
+    setAnswers({ feeling })
+    setAskedAt(Date.now())
+    setScreen("results")
+  }
 
   function openPractice(practiceId: string, duration: number, origin: Screen) {
+    if (!isPracticeAvailable(practiceId)) return
     const practice = PRACTICES.find((p) => p.id === practiceId)
-    if (!practice) return
+    if (!practice || !isEligible(practice, effectiveProfile, duration)) return
     setActive({ practice, duration })
     setDetailOrigin(origin)
+    setDetailInSession(false)
     setScreen("detail")
   }
 
-  function handleFinish(durationUsed: number) {
+  function completeSession(rating: number | null) {
+    if (active && rating !== null) {
+      // The rating is the only signal about what actually works for this
+      // person, as opposed to what works on average.
+      setProfile((prev) => recordOutcome(prev, active.practice.id, rating))
+      setRecents((prev) =>
+        prev.map((r, i) => (i === 0 && r.practiceId === active.practice.id ? { ...r, rating } : r)),
+      )
+    }
+    setScreen("now")
+  }
+
+  function handleFinish(elapsedSeconds: number) {
     if (active) {
       const entry: RecentEntry = {
         id: `${active.practice.id}-${Date.now()}`,
@@ -50,12 +143,21 @@ export default function Page() {
         categoryLabel: active.practice.categoryLabel,
         icon: active.practice.icon,
         accent: active.practice.accent,
-        duration: durationUsed,
-        when: "Just now",
+        duration: Math.max(1, Math.ceil(elapsedSeconds / 60)),
+        completedAt: new Date().toISOString(),
       }
-      setRecents((prev) => [entry, ...prev.filter((r) => r.practiceId !== active.practice.id)].slice(0, 5))
+      setRecents((prev) => [entry, ...prev.filter((r) => r.practiceId !== active.practice.id)].slice(0, 20))
     }
+    setDetailInSession(false)
     setScreen("finish")
+  }
+
+  if (!hydrated) {
+    return (
+      <div className="min-h-screen bg-background" role="status">
+        <span className="sr-only">Loading Practice</span>
+      </div>
+    )
   }
 
   return (
@@ -77,59 +179,53 @@ export default function Page() {
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="flex min-h-screen flex-col sm:min-h-[860px]"
           >
-            {screen === "welcome" && <WelcomeScreen onStart={() => setScreen("onboarding")} />}
-
-            {screen === "onboarding" && (
-              <OnboardingScreen
-                onComplete={(data) => {
-                  setOnboarding(data)
-                  setScreen("home")
-                }}
-                onExit={() => setScreen("welcome")}
-              />
-            )}
-
-            {screen === "home" && (
-              <HomeScreen
-                recents={recents}
-                onFind={() => {
-                  setAnswers({})
-                  setScreen("finder")
-                }}
+            {screen === "now" && (
+              <NowScreen
+                profile={profile}
+                recents={recents.filter(entry => {
+                  const practice = PRACTICES.find(p => p.id === entry.practiceId)
+                  return practice && isEligible(practice, effectiveProfile, Infinity)
+                })}
+                onChooseFeeling={chooseFeeling}
+                onBrowse={() => setScreen("library")}
+                onProfileChange={setProfile}
                 onOpenRecent={(id) => {
-                  const p = PRACTICES.find((x) => x.id === id)
-                  const dur = p ? (p.durations.includes(onboarding.preferredLength ?? 5) ? onboarding.preferredLength! : p.durations[0]) : 5
-                  openPractice(id, dur, "home")
+                  const practice = PRACTICES.find((p) => p.id === id)
+                  const duration = practice ? fittingDuration(practice, Math.max(timeBudget, practice.durations[0])) : 5
+                  openPractice(id, duration, "now")
                 }}
-              />
-            )}
-
-            {screen === "finder" && (
-              <FinderScreen
-                onComplete={(a) => {
-                  setAnswers(a)
-                  setRecommendations(recommend(a, onboarding))
-                  setScreen("results")
-                }}
-                onExit={() => setScreen("home")}
               />
             )}
 
             {screen === "results" && (
               <ResultsScreen
-                recommendations={results}
+                recommendations={recommendations.slice(0, 3)}
+                more={recommendations.slice(3)}
+                onBrowse={() => setScreen("library")}
+                careNote={careNote(answers, effectiveProfile)}
+                time={timeBudget}
+                goal={deriveGoal(answers)}
+                onTimeChange={(minutes) => setAnswers((prev) => ({ ...prev, time: minutes }))}
+                onGoalChange={(goal: Goal) => setAnswers((prev) => ({ ...prev, goal }))}
                 onOpen={(id) => {
-                  const rec = results.find((r) => r.practice.id === id)
+                  const rec = recommendations.find((r) => r.practice.id === id)
                   openPractice(id, rec?.duration ?? 5, "results")
                 }}
-                onBack={() => setScreen("home")}
+                onBack={() => setScreen("now")}
               />
             )}
+
+            {screen === "library" && <PracticeLibrary profile={effectiveProfile} onBack={() => setScreen("now")} onOpen={id => {
+              const practice = PRACTICES.find(p => p.id === id)
+              if (practice) openPractice(id, fittingDuration(practice, Math.max(timeBudget, practice.durations[0])), "library")
+            }} />}
 
             {screen === "detail" && active && (
               <PracticeDetail
                 practice={active.practice}
                 duration={active.duration}
+                inSession={detailInSession}
+                onSessionChange={setDetailInSession}
                 onBack={() => setScreen(detailOrigin)}
                 onFinish={handleFinish}
               />
@@ -138,7 +234,8 @@ export default function Page() {
             {screen === "finish" && (
               <FinishScreen
                 practiceName={active?.practice.name ?? "your practice"}
-                onDone={() => setScreen("home")}
+                closingNote={active ? PRACTICE_GUIDANCE[active.practice.id]?.closing : undefined}
+                onDone={completeSession}
               />
             )}
           </motion.div>

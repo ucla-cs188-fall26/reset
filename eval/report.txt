@@ -1,0 +1,146 @@
+
+================================================================
+A. CATALOG COVERAGE   (512 scenarios, 39 practices)
+================================================================
+reachable at all:      17/39
+reachable as top pick: 8/39
+
+NEVER RECOMMENDED (dead catalog weight):
+   ✗ 4-7-8 Breathing  (breathwork, Emerging)
+   ✗ Body Scan  (meditation, Moderate)
+   ✗ Open Awareness  (meditation, Moderate)
+   ✗ Loving-Kindness  (meditation, Moderate)
+   ✗ Gratitude Journaling  (gratitude, Emerging)
+   ✗ Expressive Writing  (journaling, Mixed)
+   ✗ Guided Visualization  (visualization, Emerging)
+   ✗ Centering Prayer  (prayer, Traditional)
+   ✗ Alternate Nostril Breathing  (breathwork, Emerging)
+   ✗ Noting  (meditation, Emerging)
+   ✗ Autogenic Training  (relaxation, Moderate)
+   ✗ Morning Pages  (journaling, Traditional)
+   ✗ Safe Place Imagery  (visualization, Traditional)
+   ✗ Mountain Imagery  (visualization, Traditional)
+   ✗ Gentle Stretching  (movement, Traditional)
+   ✗ Qigong Flow  (movement, Emerging)
+   ✗ Gratitude Letter  (gratitude, Moderate)
+   ✗ Lectio Divina  (prayer, Traditional)
+   ✗ Bhramari (Humming Breath)  (breathwork, Emerging)
+   ✗ Ujjayi (Ocean Breath)  (breathwork, Emerging)
+   ✗ Bhastrika (Bellows Breath)  (breathwork, Emerging)
+   ✗ Sheetali (Cooling Breath)  (breathwork, Traditional)
+
+Never reaches #1 (31):
+   · 4-7-8 Breathing  (breathwork)
+   · Yoga Nidra (NSDR)  (relaxation)
+   · Body Scan  (meditation)
+   · Focused Attention  (meditation)
+   · Open Awareness  (meditation)
+   · Loving-Kindness  (meditation)
+   · Self-Compassion Break  (meditation)
+   · Gratitude Journaling  (gratitude)
+   · Expressive Writing  (journaling)
+   · Guided Visualization  (visualization)
+   · Centering Prayer  (prayer)
+   · Alternate Nostril Breathing  (breathwork)
+   · Noting  (meditation)
+   · Autogenic Training  (relaxation)
+   · Legs Up the Wall  (relaxation)
+   · Values Writing  (journaling)
+   · Morning Pages  (journaling)
+   · Worry Window  (journaling)
+   · Safe Place Imagery  (visualization)
+   · Mountain Imagery  (visualization)
+   · Gentle Stretching  (movement)
+   · Awe Walk  (movement)
+   · Qigong Flow  (movement)
+   · Gratitude Letter  (gratitude)
+   · The Examen  (prayer)
+   · Lectio Divina  (prayer)
+   · Bhramari (Humming Breath)  (breathwork)
+   · Ujjayi (Ocean Breath)  (breathwork)
+   · Bhastrika (Bellows Breath)  (breathwork)
+   · Sheetali (Cooling Breath)  (breathwork)
+   · Mantra Repetition  (meditation)
+
+================================================================
+B. SCORE TIES AT #1
+================================================================
+26/32 scenarios (81%) have an exact tie for top pick
+→ decided by alphabetical id, not by fit
+   anxious/2min: Cyclic Sighing = Box Breathing (both 0.818)
+   anxious/5min: Cyclic Sighing = Resonance Breathing (both 0.818)
+   anxious/10min: Cyclic Sighing = Resonance Breathing (both 0.638)
+   anxious/20min: Cyclic Sighing = Resonance Breathing (both 0.638)
+   restless/2min: Cyclic Sighing = Box Breathing (both 0.638)
+
+================================================================
+C. DOES EACH INPUT ACTUALLY CHANGE ANYTHING?
+================================================================
+time  5min vs 20min changed results for 6/8 feelings
+goal  override changed results in 53/64 feeling×goal combos (83%)
+feeling  8 feelings produce 6 distinct result sets at 10min
+
+8 feelings collapse to 5 derived goals:
+   stress-relief      ← anxious, restless, overwhelmed
+   emotional-balance  ← sad, lonely
+   energy             ← unmotivated
+   reflection         ← calm
+   focus              ← focused
+
+================================================================
+E. SAFETY GATES (exhaustive)
+================================================================
+1536 recommendation-level assertions across 16 profile shapes
+✓ zero safety leaks
+
+================================================================
+F. RESULT QUALITY
+================================================================
+fewer than 3 results:      0/512 (0%)
+duplicate reason text:     0/512 (0%)
+
+================================================================
+G. WHAT YOU ACTUALLY GET (cold profile, 5 min)
+================================================================
+
+ANXIOUS
+  1. Box Breathing                  breathwork     0.818
+  2. Worry Window                   journaling     0.614
+  3. Mantra Repetition              meditation     0.614
+
+RESTLESS
+  1. Box Breathing                  breathwork     0.638
+  2. Worry Window                   journaling     0.614
+  3. Mantra Repetition              meditation     0.614
+
+SAD
+  1. Three Good Things              gratitude      0.638
+  2. Self-Compassion Break          meditation     0.638
+  3. Kapalabhati (Skull-Shining Breath) breathwork     0.384
+
+UNMOTIVATED
+  1. Walking Meditation             movement       0.614
+  2. Kapalabhati (Skull-Shining Breath) breathwork     0.584
+  3. Three Good Things              gratitude      0.438
+
+OVERWHELMED
+  1. Box Breathing                  breathwork     0.818
+  2. Worry Window                   journaling     0.614
+  3. Mantra Repetition              meditation     0.614
+
+LONELY
+  1. Three Good Things              gratitude      0.638
+  2. Self-Compassion Break          meditation     0.638
+  3. Box Breathing                  breathwork     0.378
+
+CALM
+  1. Three Good Things              gratitude      0.638
+  2. Focused Attention              meditation     0.608
+  3. Resonance Breathing            breathwork     0.438
+
+FOCUSED
+  1. Box Breathing                  breathwork     0.638
+  2. Focused Attention              meditation     0.608
+  3. Worry Window                   journaling     0.354
+
+================================================================

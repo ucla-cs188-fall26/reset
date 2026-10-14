@@ -3,31 +3,33 @@
 import { motion } from "motion/react"
 import { ArrowLeft } from "lucide-react"
 import { PracticeIcon } from "./practice-icon"
-import { PrimaryButton, accentBg } from "./ui-kit"
-import type { Recommendation } from "@/lib/practice-data"
+import { Chip, EvidenceBadge, PrimaryButton, accentBg } from "./ui-kit"
+import { GOAL_OPTIONS, TIME_OPTIONS, type Goal } from "@/lib/practice-data"
+import type { Recommendation } from "@/lib/recommend"
 
 export function ResultsScreen({
   recommendations,
+  more = [],
+  onBrowse,
+  careNote,
+  time,
+  goal,
+  onTimeChange,
+  onGoalChange,
   onOpen,
   onBack,
 }: {
   recommendations: Recommendation[]
+  more?: Recommendation[]
+  onBrowse?: () => void
+  careNote?: string | null
+  time: number
+  goal?: Goal
+  onTimeChange: (minutes: number) => void
+  onGoalChange: (goal: Goal) => void
   onOpen: (practiceId: string) => void
   onBack: () => void
 }) {
-  const [top, ...alternatives] = recommendations
-
-  if (!top) {
-    return (
-      <div className="flex min-h-full flex-col items-center justify-center gap-6 px-6 text-center">
-        <p className="text-lg text-muted-foreground">No match just now. Let&apos;s try again.</p>
-        <PrimaryButton onClick={onBack} className="max-w-xs">
-          Start over
-        </PrimaryButton>
-      </div>
-    )
-  }
-
   return (
     <div className="flex min-h-full flex-col px-6 pb-10 pt-6">
       <div className="flex items-center">
@@ -45,74 +47,125 @@ export function ResultsScreen({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-6"
+        className="mt-5"
       >
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-primary">For this moment</p>
         <h1 className="mt-3 text-balance text-3xl font-semibold leading-tight tracking-tight text-foreground">
-          Here&apos;s what may help most.
+          Three things that may help.
         </h1>
       </motion.header>
 
-      {/* Top recommendation */}
-      <motion.button
-        type="button"
-        onClick={() => onOpen(top.practice.id)}
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-        whileTap={{ scale: 0.985 }}
-        className="mt-7 w-full overflow-hidden rounded-[2rem] border border-border bg-card p-6 text-left shadow-[0_8px_30px_rgba(60,60,40,0.06)]"
-      >
-        <span className={`flex h-16 w-16 items-center justify-center rounded-3xl ${accentBg[top.practice.accent]}`}>
-          <PracticeIcon name={top.practice.icon} className="h-7 w-7" />
-        </span>
-        <h2 className="mt-5 text-2xl font-semibold tracking-tight text-foreground">{top.practice.name}</h2>
-        <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-          <span>{top.duration} min</span>
-          <span aria-hidden="true">·</span>
-          <span>{top.practice.difficulty}</span>
-          <span aria-hidden="true">·</span>
-          <span>{top.practice.categoryLabel}</span>
+      {/* Refinement happens here, after a recommendation exists — never before it. */}
+      <section className="mt-6 flex flex-col gap-3" aria-label="Refine these suggestions">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="shrink-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Time
+          </span>
+          {TIME_OPTIONS.map((option) => (
+            <Chip
+              key={option.value}
+              label={`${option.label} min`}
+              selected={time === option.value}
+              onClick={() => onTimeChange(option.value)}
+            />
+          ))}
         </div>
-        <p className="mt-4 text-pretty text-base leading-relaxed text-foreground/80">{top.reason}</p>
-        <span className="mt-5 inline-flex h-12 items-center justify-center rounded-full bg-primary px-7 text-sm font-medium text-primary-foreground">
-          Start Practice
-        </span>
-      </motion.button>
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="shrink-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            For
+          </span>
+          {GOAL_OPTIONS.map((option) => (
+            <Chip
+              key={option.value}
+              label={option.label}
+              selected={goal === option.value}
+              onClick={() => onGoalChange(option.value)}
+            />
+          ))}
+        </div>
+      </section>
 
-      {alternatives.length > 0 && (
-        <section className="mt-8" aria-label="Other options">
-          <h3 className="mb-3 px-1 text-sm font-medium text-muted-foreground">Or consider</h3>
-          <ul className="flex flex-col gap-2">
-            {alternatives.map((rec, i) => (
-              <motion.li
-                key={rec.practice.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+      {careNote && (
+        <aside className="mt-6 rounded-3xl border border-border bg-secondary p-5" aria-label="Care note">
+          <p className="text-sm font-medium text-secondary-foreground">A gentle note</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{careNote}</p>
+        </aside>
+      )}
+
+      {recommendations.length === 0 ? (
+        <div className="mt-10 rounded-3xl border border-border bg-card p-6 text-center">
+          <p className="text-base text-foreground">Nothing fits those limits right now.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Try allowing a little more time, or loosen what we&apos;re holding in mind.
+          </p>
+          <PrimaryButton onClick={onBack} className="mt-6">
+            Start over
+          </PrimaryButton>
+        </div>
+      ) : (
+        <ul className="mt-7 flex flex-col gap-3">
+          {recommendations.map((rec, i) => (
+            <motion.li
+              key={rec.practice.id}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.06 * i, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <button
+                type="button"
+                onClick={() => onOpen(rec.practice.id)}
+                className="w-full overflow-hidden rounded-[1.75rem] border border-border bg-card p-5 text-left shadow-[0_4px_20px_rgba(60,60,40,0.04)] transition-colors hover:border-primary/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <button
-                  type="button"
-                  onClick={() => onOpen(rec.practice.id)}
-                  className="flex w-full items-center gap-4 rounded-3xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/30"
-                >
+                <div className="flex items-start gap-4">
                   <span
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${accentBg[rec.practice.accent]}`}
                   >
                     <PracticeIcon name={rec.practice.icon} className="h-5 w-5" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-medium text-foreground">{rec.practice.name}</span>
-                    <span className="block text-sm text-muted-foreground">
-                      {rec.duration} min · {rec.practice.categoryLabel}
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-lg font-semibold leading-snug tracking-tight text-foreground">
+                      {rec.practice.name}
+                    </h2>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                      <span>{rec.duration} min</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{rec.practice.difficulty}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{rec.practice.categoryLabel}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Every card carries its own reason, not just the first. */}
+                <p className="mt-4 text-pretty text-sm leading-relaxed text-foreground/80">
+                  {rec.reason}
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  {rec.explore ? (
+                    <span className="rounded-full bg-lavender px-3 py-1 text-xs font-medium text-lavender-foreground">
+                      Explore a different kind of practice
                     </span>
+                  ) : null}
+                  <EvidenceBadge strength={rec.practice.evidenceStrength} />
+                  <span className="text-sm font-medium text-primary">
+                    {i === 0 ? "Start practice" : "View"}
                   </span>
-                </button>
-              </motion.li>
-            ))}
-          </ul>
-        </section>
+                </div>
+              </button>
+            </motion.li>
+          ))}
+        </ul>
       )}
+      {more.length > 0 && <section className="mt-10" aria-label="More options">
+        <h2 className="text-xl font-semibold">More for this moment</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Other practices that fit your time and preferences.</p>
+        <div className="mt-4 divide-y divide-border">{more.map(rec => <button key={rec.practice.id} type="button" onClick={() => onOpen(rec.practice.id)} className="flex w-full items-center gap-3 py-4 text-left">
+          <span className={`rounded-xl p-3 ${accentBg[rec.practice.accent]}`}><PracticeIcon name={rec.practice.icon} className="h-5 w-5" /></span>
+          <span><span className="block font-medium">{rec.practice.name}</span><span className="mt-1 block text-xs text-muted-foreground">{rec.duration} min · {rec.practice.categoryLabel}</span></span>
+        </button>)}</div>
+      </section>}
+      {onBrowse && <button type="button" onClick={onBrowse} className="mt-6 min-h-11 rounded-2xl border border-border text-sm font-medium text-primary">Browse all practices</button>}
     </div>
   )
 }

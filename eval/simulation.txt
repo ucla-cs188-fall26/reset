@@ -1,0 +1,17 @@
+
+========================================================================
+SIMULATION — 300 synthetic users × 30 sessions, 39 practices
+========================================================================
+
+metric                              control  treatment    delta
+------------------------------------------------------------------------
+median sessions to repertoire           6.0        6.0      +0%  ·
+% who ever build a repertoire         100.0       99.0      -1%  ·
+distinct practices tried               11.6       13.1     +13%  ✓
+mean rating, last 10 sessions           1.7        1.7      +3%  ✓
+mean rating, acute sessions             1.6        1.6      +0%  ✓
+catalog surfaced (of 39)               19.0       35.0     +84%  ✓
+
+repertoire = 3 practices the person has tried whose true efficacy is 'better' or above
+acute = anxious/overwhelmed at <=5min, where exploration is suppressed
+========================================================================

@@ -1,18 +1,44 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
-import { ArrowLeft } from "lucide-react"
+import { motion } from "motion/react"
+import { ArrowLeft, ChevronDown } from "lucide-react"
 import { PracticeIcon } from "./practice-icon"
+import { Comic } from "./guidance-visual"
+import { QUICK_SETUP } from "@/lib/guidance-presentation"
+import { GuidedSession } from "./guided-session"
+import { AudioSession } from "./audio-session"
+import nidraAudio from "@/content/yoga-nidra-audio.json"
+import { PRACTICE_GUIDANCE } from "@/lib/practice-guidance"
 import { PrimaryButton, GhostButton, accentBg, accentTint } from "./ui-kit"
 import type { Practice } from "@/lib/practice-data"
+import {
+  createSessionClock,
+  elapsedSeconds,
+  guidedStepIndex,
+  pauseSessionClock,
+  remainingSeconds,
+  resumeSessionClock,
+} from "@/lib/session-clock"
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/**
+ * Depth kept one tap away rather than deleted. Someone reaching for this
+ * app is often in no state to read four sections and a citation list, but
+ * the evidence is what makes these recommendations trustworthy — so it
+ * stays, collapsed, for the moments when they are curious instead.
+ */
+function Disclosure({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-8">
-      <h3 className="text-sm font-medium uppercase tracking-[0.14em] text-primary">{title}</h3>
-      <div className="mt-3">{children}</div>
-    </section>
+    <details className="group border-b border-border">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-base font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        {title}
+        <ChevronDown
+          className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+          strokeWidth={2}
+        />
+      </summary>
+      <div className="pb-5">{children}</div>
+    </details>
   )
 }
 
@@ -31,26 +57,48 @@ function Session({
 }: {
   practice: Practice
   minutes: number
-  onEnd: () => void
+  onEnd: (elapsedSeconds: number) => void
   onCancel: () => void
 }) {
   const totalSec = minutes * 60
+  const [clock, setClock] = useState(() => createSessionClock(totalSec, Date.now()))
   const [remaining, setRemaining] = useState(totalSec)
-  const [running, setRunning] = useState(true)
   const endedRef = useRef(false)
+  const running = clock.deadlineMs !== null
+  const stepIndex = guidedStepIndex(totalSec, remaining, practice.howTo.length)
+  const activeStep = practice.howTo[stepIndex]
 
   useEffect(() => {
-    if (!running) return
-    if (remaining <= 0) {
-      if (!endedRef.current) {
+    if (!running) return undefined
+
+    function update() {
+      const nextRemaining = remainingSeconds(clock, Date.now())
+      setRemaining(nextRemaining)
+      if (nextRemaining <= 0 && !endedRef.current) {
         endedRef.current = true
-        onEnd()
+        onEnd(totalSec)
       }
-      return
     }
-    const t = setTimeout(() => setRemaining((r) => r - 1), 1000)
-    return () => clearTimeout(t)
-  }, [running, remaining, onEnd])
+
+    update()
+    const timer = window.setInterval(update, 250)
+    return () => window.clearInterval(timer)
+  }, [clock, onEnd, running, totalSec])
+
+  function toggleRunning() {
+    const now = Date.now()
+    setClock((current) =>
+      current.deadlineMs === null
+        ? resumeSessionClock(current, now)
+        : pauseSessionClock(current, now),
+    )
+  }
+
+  function finishEarly() {
+    if (endedRef.current) return
+    endedRef.current = true
+    onEnd(elapsedSeconds(clock, Date.now()))
+  }
 
   return (
     <div className="flex min-h-full flex-col items-center px-6 pb-10 pt-6">
@@ -73,19 +121,28 @@ function Session({
             style={{ animationDelay: "-3s" }}
           />
           <div className="relative flex flex-col items-center">
-            <span className="text-5xl font-semibold tabular-nums tracking-tight text-foreground">
+            <span
+              role="timer"
+              aria-label={`${formatClock(remaining)} remaining`}
+              className="text-5xl font-semibold tabular-nums tracking-tight text-foreground"
+            >
               {formatClock(remaining)}
             </span>
             <span className="mt-2 text-sm text-muted-foreground">{running ? "Breathe" : "Paused"}</span>
           </div>
         </div>
-        <h2 className="mt-12 text-xl font-medium text-foreground">{practice.name}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Let the rhythm carry you.</p>
+        <div className="mt-10 max-w-sm text-center" aria-live="polite" aria-atomic="true">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
+            Step {stepIndex + 1} of {practice.howTo.length}
+          </p>
+          <h2 className="mt-2 text-xl font-medium text-foreground">{activeStep.title}</h2>
+          <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">{activeStep.detail}</p>
+        </div>
       </div>
 
       <div className="flex w-full max-w-sm flex-col items-center gap-1">
-        <PrimaryButton onClick={() => setRunning((r) => !r)}>{running ? "Pause" : "Resume"}</PrimaryButton>
-        <GhostButton onClick={onEnd}>End early</GhostButton>
+        <PrimaryButton onClick={toggleRunning}>{running ? "Pause" : "Resume"}</PrimaryButton>
+        <GhostButton onClick={finishEarly}>End early</GhostButton>
       </div>
     </div>
   )
@@ -95,30 +152,43 @@ function Session({
 export function PracticeDetail({
   practice,
   duration,
+  inSession,
+  onSessionChange,
   onBack,
   onFinish,
 }: {
   practice: Practice
   duration: number
+  inSession: boolean
+  onSessionChange: (inSession: boolean) => void
   onBack: () => void
   onFinish: (durationUsed: number) => void
 }) {
-  const [inSession, setInSession] = useState(false)
-  const [showSources, setShowSources] = useState(false)
+
+  const guide = PRACTICE_GUIDANCE[practice.id]
+  const InfoContainer = guide ? "details" : "div"
+
+  if (inSession && practice.id === "yoga-nidra") {
+    return <AudioSession onEnd={onFinish} onCancel={() => onSessionChange(false)} />
+  }
+
+  if (inSession && guide) {
+    return <GuidedSession key={practice.id} practice={practice} guide={guide} minutes={duration} onEnd={onFinish} onCancel={() => onSessionChange(false)} />
+  }
 
   if (inSession) {
     return (
       <Session
         practice={practice}
         minutes={duration}
-        onEnd={() => onFinish(duration)}
-        onCancel={() => setInSession(false)}
+        onEnd={onFinish}
+        onCancel={() => onSessionChange(false)}
       />
     )
   }
 
   return (
-    <div className="flex min-h-full flex-col px-6 pb-28 pt-6">
+    <div className="flex min-h-full flex-col px-6 pb-12 pt-6">
       <div className="flex items-center">
         <button
           type="button"
@@ -141,85 +211,78 @@ export function PracticeDetail({
           </span>
           <h1 className="mt-5 text-balance text-3xl font-semibold tracking-tight text-foreground">{practice.name}</h1>
           <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-            <span>{duration} min</span>
+            <span>{practice.id === "yoga-nidra" ? `${Math.floor(nidraAudio.durationSeconds / 60)}:${String(Math.round(nidraAudio.durationSeconds % 60)).padStart(2, "0")} audio` : `${duration} min`}</span>
             <span aria-hidden="true">·</span>
             <span>{practice.difficulty}</span>
             <span aria-hidden="true">·</span>
             <span>{practice.categoryLabel}</span>
           </div>
           <p className="mt-4 max-w-xs text-pretty text-base leading-relaxed text-muted-foreground">
-            {practice.tagline}
+            {guide ? QUICK_SETUP[practice.id] : practice.tagline}
           </p>
+
+          {guide && <Comic id={practice.id} />}
+          {practice.id === "yoga-nidra" && <p className="mt-3 text-xs text-muted-foreground">Female AI narration · offline · no ending alarm</p>}
+
+          {["kapalabhati", "bhastrika"].includes(practice.id) && <aside aria-label="Before you begin" className="mt-5 rounded-2xl border border-border bg-secondary p-4 text-left text-sm leading-relaxed">
+            <p className="font-medium">Before you begin</p>
+            {practice.whenNotTo.map(caution => <p key={caution} className="mt-2">{caution}</p>)}
+          </aside>}
+
+          {/* The one action, reachable without scrolling past anything. */}
+          <PrimaryButton onClick={() => onSessionChange(true)} className="mt-7">
+            Begin
+          </PrimaryButton>
         </div>
 
-        <Section title="What it is">
-          <p className="text-pretty text-base leading-relaxed text-foreground/85">{practice.whatIsIt}</p>
-        </Section>
+        <InfoContainer className="mt-8">
+          {guide && <summary className="cursor-pointer py-3 text-sm text-muted-foreground">More about this practice</summary>}
+          {guide && <Disclosure title="How to practice"><p className="text-sm leading-relaxed">{guide.preparation}</p></Disclosure>}
+          <Disclosure title="What it is">
+            <p className="text-pretty text-base leading-relaxed text-foreground/85">{practice.whatIsIt}</p>
+          </Disclosure>
 
-        <Section title="How to do it">
-          <ol className="flex flex-col gap-3">
-            {practice.howTo.map((step, i) => (
-              <li key={step.title} className="flex gap-4 rounded-3xl border border-border bg-card p-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">
-                  {i + 1}
-                </span>
-                <span>
-                  <span className="block font-medium text-foreground">{step.title}</span>
-                  <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">{step.detail}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </Section>
+          <Disclosure title="Why it helps">
+            <p className="text-pretty text-base leading-relaxed text-foreground/85">{practice.whyItHelps}</p>
+          </Disclosure>
 
-        <Section title="Why it helps">
-          <p className="text-pretty text-base leading-relaxed text-foreground/85">{practice.whyItHelps}</p>
-          <div className="mt-4 rounded-3xl bg-secondary p-5">
-            <p className="text-sm font-medium text-secondary-foreground">Evidence</p>
-            <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">{practice.evidence}</p>
-            <button
-              type="button"
-              onClick={() => setShowSources((s) => !s)}
-              className="mt-3 text-sm font-medium text-primary"
-            >
-              {showSources ? "Hide sources" : "Sources"}
-            </button>
-            <AnimatePresence initial={false}>
-              {showSources && (
-                <motion.ul
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-3 space-y-1.5 overflow-hidden text-sm text-muted-foreground"
+          <Disclosure title="Evidence">
+            <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{practice.evidence}</p>
+            {practice.keyReferences.length > 0 && (
+              <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
+                {practice.keyReferences.map((reference) => (
+                  <li key={reference}>· {reference}</li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+              Summaries are general guidance, not medical advice.
+            </p>
+          </Disclosure>
+
+          <Disclosure title="When to choose something else">
+            <ul className="space-y-2 text-sm leading-relaxed text-muted-foreground">
+              {practice.whenNotTo.map((caution) => (
+                <li key={caution}>· {caution}</li>
+              ))}
+            </ul>
+          </Disclosure>
+
+          <Disclosure title="What it may help with">
+            <div className="flex flex-wrap gap-2">
+              {practice.benefits.map((b) => (
+                <span
+                  key={b}
+                  className={`rounded-full px-4 py-2 text-sm font-medium ${accentBg[practice.accent]}`}
                 >
-                  <li>· Peer-reviewed research on {practice.categoryLabel.toLowerCase()} and well-being.</li>
-                  <li>· Clinical mindfulness and relaxation literature.</li>
-                  <li>· Summaries curated for general guidance, not medical advice.</li>
-                </motion.ul>
-              )}
-            </AnimatePresence>
-          </div>
-        </Section>
-
-        <Section title="Expected benefits">
-          <div className="flex flex-wrap gap-2">
-            {practice.benefits.map((b) => (
-              <span
-                key={b}
-                className={`rounded-full px-4 py-2 text-sm font-medium ${accentBg[practice.accent]}`}
-              >
-                {b}
-              </span>
-            ))}
-          </div>
-        </Section>
+                  {b}
+                </span>
+              ))}
+            </div>
+          </Disclosure>
+        </InfoContainer>
       </motion.div>
 
-      {/* Sticky action */}
-      <div className="fixed inset-x-0 bottom-0 mx-auto max-w-md bg-gradient-to-t from-background via-background to-transparent px-6 pb-6 pt-8">
-        <PrimaryButton onClick={() => setInSession(true)}>Start Practice</PrimaryButton>
-      </div>
     </div>
   )
 }

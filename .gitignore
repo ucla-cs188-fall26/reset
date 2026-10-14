@@ -6,10 +6,23 @@ __v0_jsx-dev-runtime.ts
 .v0-trash/
 .vercel/
 
+# Local agent instructions — personal, never committed
+CLAUDE.md
+
 # Environment variables
 .env*.local
 
 # Common ignores
+.audio-build/
+__pycache__/
 node_modules
 .next/
-.DS_Store
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.DS_Storeeval/report.txt
+
+# Stray session/sqlite files
+:memory:*
