@@ -22,7 +22,9 @@ export interface Profile {
   /* Learned from completions rather than asked during onboarding */
   affinity: Partial<Record<Category, number>>
   /** Per-practice outcome memory: how it actually went, for this person. */
-  outcomes: Record<string, { n: number; sum: number }>
+  outcomes: Record<string, { n: number; sum: number; recent?: number }>
+  /** Weak interest only; opening a detail is not evidence of benefit. */
+  interest?: Record<string, number>
   completions: number
   typicalLength?: number
 }
@@ -44,6 +46,7 @@ export function createProfile(overrides: Partial<Profile> = {}): Profile {
     limitations: [],
     affinity: {},
     outcomes: {},
+    interest: {},
     ...overrides,
   }
 }
@@ -183,7 +186,7 @@ export function affinityFrom(recents: RecentEntry[], categoryOf: (practiceId: st
 export function personalFit(profile: Profile, practiceId: string): number {
   const o = profile.outcomes[practiceId]
   if (!o || o.n === 0) return UNTRIED_PRIOR
-  return Math.min(1, Math.max(0, o.sum / o.n / RATING_MAX))
+  return Math.min(1, Math.max(0, (o.recent ?? o.sum / o.n) / RATING_MAX))
 }
 
 export function hasTried(profile: Profile, practiceId: string): boolean {
@@ -195,16 +198,23 @@ export function hasTried(profile: Profile, practiceId: string): boolean {
 export function isRetired(profile: Profile, practiceId: string): boolean {
   const o = profile.outcomes[practiceId]
   if (!o || o.n < RETIRE_MIN_TRIALS) return false
-  return o.sum / o.n < RETIRE_BELOW
+  return (o.recent ?? o.sum / o.n) < RETIRE_BELOW
+}
+
+export function recordInterest(profile: Profile, practiceId: string): Profile {
+  return { ...profile, interest: { ...profile.interest, [practiceId]: Math.min(3, (profile.interest?.[practiceId] ?? 0) + 1) } }
 }
 
 export function recordOutcome(profile: Profile, practiceId: string, rating: number): Profile {
+  if (!Number.isFinite(rating)) return profile
+  const bounded = Math.min(RATING_MAX, Math.max(0, rating))
   const prev = profile.outcomes[practiceId] ?? { n: 0, sum: 0 }
   return {
     ...profile,
     outcomes: {
       ...profile.outcomes,
-      [practiceId]: { n: prev.n + 1, sum: prev.sum + Math.min(RATING_MAX, Math.max(0, rating)) },
+      [practiceId]: { n: prev.n + 1, sum: prev.sum + bounded,
+        recent: prev.n === 0 ? bounded : 0.5 * bounded + 0.5 * (prev.recent ?? prev.sum / prev.n) },
     },
   }
 }
@@ -277,7 +287,7 @@ export function fit(
 
   score += WEIGHTS.PERSONAL * personalFit(profile, practice.id)
   score += WEIGHTS.EVIDENCE * EVIDENCE_VALUE[practice.evidenceStrength]
-  score += WEIGHTS.AFFINITY * affinityFor(profile, practice.category)
+  score += WEIGHTS.AFFINITY * Math.min(1, affinityFor(profile, practice.category) + 0.1 * Math.min(3, profile.interest?.[practice.id] ?? 0))
 
   if (beginner && practice.difficulty === "Gentle") {
     score += WEIGHTS.GENTLENESS
@@ -358,41 +368,28 @@ export function selectDiverse(scored: Scored[], limit: number, seed = 0): Scored
   return picked
 }
 
-/**
- * Fill the final slot with the best practice this person has never tried,
- * from a category not already on screen.
- *
- * This is the only mechanism that lets someone discover what works for
- * them rather than what works on average. It is deliberately capped at
- * one slot, and suppressed entirely during acute distress — when someone
- * is in a bad moment, the whole screen goes to best-known help.
+/** Two best-fit slots plus weighted discovery from the eligible catalog.
+ * The seeded exponential race gives every unseen candidate a chance,
+ * while favoring relevance and category variety. Stable for one request.
  */
 export function selectWithExploration(
   scored: Scored[],
   profile: Profile,
   limit: number,
-  { allowExplore, seed }: { allowExplore: boolean; seed: number },
+  { allowExplore, seed, explorationPool = scored }: { allowExplore: boolean; seed: number; explorationPool?: Scored[] },
 ): Scored[] {
-  if (!allowExplore || limit < 2) return selectDiverse(scored, limit, seed)
-
-  const exploitSlots = limit - 1
-  const exploited = selectDiverse(scored, exploitSlots, seed)
-  const usedCategories = new Set(exploited.map((p) => p.practice.category))
-  const usedIds = new Set(exploited.map((p) => p.practice.id))
-
-  const novel = [...scored]
-    .filter(
-      (c) =>
-        !usedIds.has(c.practice.id) &&
-        !usedCategories.has(c.practice.category) &&
-        !hasTried(profile, c.practice.id),
-    )
-    .sort(byScoreThenRotation(seed))[0]
-
-  if (novel) return [...exploited, { ...novel, explore: true }]
-
-  // Nothing new left to offer — fall back to a normal third pick.
-  return selectDiverse(scored, limit, seed)
+  if (!allowExplore || limit < 2) return selectDiverse(scored, limit, profile.completions)
+  const exploited = selectDiverse(scored, limit - 1, profile.completions)
+  const usedIds = new Set(exploited.map(p => p.practice.id))
+  const categories = new Set(exploited.map(p => p.practice.category))
+  const candidates = explorationPool.filter(c => !usedIds.has(c.practice.id) && !hasTried(profile, c.practice.id))
+  const priority = (c: Scored) => {
+    const weight = (0.05 + Math.max(0, c.score) ** 2) * (categories.has(c.practice.category) ? 0.3 : 1)
+    const u = Math.max(1e-9, Math.min(1 - 1e-9, rotationKey(`${seed}:${c.practice.id}:discovery`, seed)))
+    return -Math.log(u) / weight
+  }
+  const novel = [...candidates].sort((a, b) => priority(a) - priority(b) || a.practice.id.localeCompare(b.practice.id))[0]
+  return novel ? [...exploited, { ...novel, explore: true }] : selectDiverse(scored, limit, profile.completions)
 }
 
 /* ------------------------------------------------------------------ *
@@ -432,6 +429,7 @@ export function recommend(
   now: number = Date.now(),
   catalog: Practice[] = PRACTICES,
   includeMore = false,
+  discoveryExclude: string[] = [],
 ): Recommendation[] {
   const timeBudget = timeBudgetFor(answers, profile)
 
@@ -450,14 +448,15 @@ export function recommend(
   )
   const top = selectWithExploration(relevant.length ? relevant : scored, profile, 3, {
     allowExplore,
-    seed: profile.completions,
+    seed: now,
+    explorationPool: scored.filter(c => !discoveryExclude.includes(c.practice.id) && !recents.some(r => r.practiceId === c.practice.id)),
   })
   const selected = includeMore ? [...top, ...scored.filter(item => !top.some(p => p.practice.id === item.practice.id)).sort(byScoreThenRotation(profile.completions))] : top
   return selected.map(({ practice, score, explore }) => ({
     practice,
     score,
     explore: Boolean(explore),
-    reason: profile.outcomes[practice.id] && profile.outcomes[practice.id].sum / profile.outcomes[practice.id].n >= 2
+    reason: profile.outcomes[practice.id] && personalFit(profile, practice.id) >= 2 / RATING_MAX
       ? "You found this helpful before. " + buildReason(practice, answers, timeBudget)
       : buildReason(practice, answers, timeBudget),
     duration: fittingDuration(practice, timeBudget),

@@ -99,3 +99,16 @@ it("does not reopen a recent practice excluded by current preferences", async ()
   expect(screen.queryByRole("button", { name: /Box Breathing/ })).not.toBeInTheDocument()
 })
 
+
+it("refreshes discovery while keeping the relevant anchors", async () => {
+  const user = userEvent.setup()
+  render(<Page />)
+  await user.click(await screen.findByRole("button", { name: "Boredom" }))
+  await screen.findByRole("heading", { name: /three things that may help/i })
+  const titles = () => screen.getAllByRole("listitem").map(card => card.querySelector("h2")?.textContent)
+  const before = titles()
+  await user.click(screen.getByRole("button", { name: "Try different suggestions" }))
+  const after = titles()
+  expect(after.slice(0, 2)).toEqual(before.slice(0, 2))
+  expect(after[2]).not.toBe(before[2])
+})

@@ -20,6 +20,7 @@ import {
   fittingDuration,
   recommend,
   recordOutcome,
+  recordInterest,
   timeBudgetFor,
   type NowAnswers,
   type Profile,
@@ -33,6 +34,7 @@ export default function Page() {
   const [profile, setProfile] = useState<Profile>(createProfile())
   const [answers, setAnswers] = useState<NowAnswers>({})
   const [askedAt, setAskedAt] = useState(0)
+  const [discoveryExclude, setDiscoveryExclude] = useState<string[]>([])
   const [active, setActive] = useState<{ practice: Practice; duration: number } | null>(null)
   const [detailOrigin, setDetailOrigin] = useState<Screen>("results")
   const [detailInSession, setDetailInSession] = useState(false)
@@ -45,8 +47,8 @@ export default function Page() {
   const effectiveProfile = useMemo(() => deriveLearned(profile, recents), [profile, recents])
 
   const recommendations = useMemo(
-    () => (askedAt ? recommend(answers, effectiveProfile, recents, askedAt, PRACTICES, true) : []),
-    [answers, effectiveProfile, recents, askedAt],
+    () => (askedAt ? recommend(answers, effectiveProfile, recents, askedAt, PRACTICES, true, discoveryExclude) : []),
+    [answers, effectiveProfile, recents, askedAt, discoveryExclude],
   )
 
   const timeBudget = timeBudgetFor(answers, effectiveProfile)
@@ -107,6 +109,7 @@ export default function Page() {
   }, [])
 
   function chooseFeeling(feeling: Feeling) {
+    setDiscoveryExclude([])
     setAnswers({ feeling })
     setAskedAt(Date.now())
     setScreen("results")
@@ -116,6 +119,7 @@ export default function Page() {
     if (!isPracticeAvailable(practiceId)) return
     const practice = PRACTICES.find((p) => p.id === practiceId)
     if (!practice || !isEligible(practice, effectiveProfile, duration)) return
+    setProfile(prev => recordInterest(prev, practiceId))
     setActive({ practice, duration })
     setDetailOrigin(origin)
     setDetailInSession(false)
@@ -203,6 +207,10 @@ export default function Page() {
                 recommendations={recommendations.slice(0, 3)}
                 more={recommendations.slice(3)}
                 onBrowse={() => setScreen("library")}
+                onRefresh={() => {
+                  setDiscoveryExclude(prev => [...prev, ...recommendations.slice(0, 3).filter(r => r.explore).map(r => r.practice.id)])
+                  setAskedAt(prev => Math.max(Date.now(), prev + 1))
+                }}
                 careNote={careNote(answers, effectiveProfile)}
                 time={timeBudget}
                 goal={deriveGoal(answers)}

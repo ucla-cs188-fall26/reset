@@ -29,6 +29,14 @@ describe("eight-state routing", () => {
       expect(defaults.some(r => PRIMARY_PRACTICES[feeling].includes(r.practice.id))).toBe(true)
     })
   }
+  it("keeps the relevant pick first and labels cross-state discovery", () => {
+    const relevant = PRACTICES.find(p => p.id === "repair-with-care")!
+    const unrelated = PRACTICES.find(p => p.id === "cyclic-sighing")!
+    const results = recommend({ feeling: "guilt" }, createProfile(), [], Date.now(), [relevant, unrelated])
+    expect(results.map(r => r.practice.id)).toEqual([relevant.id, unrelated.id])
+    expect(results[0].explore).toBe(false)
+    expect(results[1].explore).toBe(true)
+  })
   it("provides complete guidance for each new exercise", () => {
     for (const practice of STATE_PRACTICES) {
       expect(PRACTICE_GUIDANCE[practice.id].steps).toEqual(practice.howTo)

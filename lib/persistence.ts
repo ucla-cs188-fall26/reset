@@ -138,11 +138,22 @@ function readV2Profile(value: unknown): Profile | null {
       const o = raw as Record<string, unknown>
       if (typeof o.n !== "number" || typeof o.sum !== "number") continue
       if (!Number.isFinite(o.n) || !Number.isFinite(o.sum) || o.n <= 0 || o.sum < 0) continue
-      outcomes[id] = { n: o.n, sum: o.sum }
+      outcomes[id] = { n: o.n, sum: o.sum,
+        ...(typeof o.recent === "number" && Number.isFinite(o.recent) ? { recent: Math.min(3, Math.max(0, o.recent)) } : {}),
+      }
     }
   }
 
+  const interest: Record<string, number> = {}
+  if (data.interest && typeof data.interest === "object") {
+    for (const [id, count] of Object.entries(data.interest)) {
+      if (PRACTICES.some(p => p.id === id) && typeof count === "number" && Number.isFinite(count)) {
+        interest[id] = Math.min(3, Math.max(0, count))
+      }
+    }
+  }
   return createProfile({
+    interest,
     considerations: allowedStrings(data.considerations, CONSIDERATIONS),
     limitations: allowedStrings(data.limitations, LIMITATIONS),
     religiousOptIn: data.religiousOptIn === true,

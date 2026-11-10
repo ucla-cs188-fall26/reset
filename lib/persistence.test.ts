@@ -41,6 +41,8 @@ describe("app state persistence", () => {
       considerations: ["panic"],
       limitations: ["mobility"],
       religiousOptIn: true,
+      outcomes: { "cyclic-sighing": { n: 10, sum: 24, recent: 1.5 } },
+      interest: { "cyclic-sighing": 2 },
     })
 
     await saveAppState({ profile, recents: [recent] }, storage)
@@ -50,6 +52,8 @@ describe("app state persistence", () => {
     expect(loaded.profile.considerations).toEqual(["panic"])
     expect(loaded.profile.limitations).toEqual(["mobility"])
     expect(loaded.profile.religiousOptIn).toBe(true)
+    expect(loaded.profile.outcomes).toEqual(profile.outcomes)
+    expect(loaded.profile.interest).toEqual(profile.interest)
     expect(loaded.recents).toEqual([recent])
   })
 

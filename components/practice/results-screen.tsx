@@ -13,6 +13,7 @@ export function ResultsScreen({
   recommendations,
   more = [],
   onBrowse,
+  onRefresh,
   careNote,
   time,
   goal,
@@ -25,6 +26,7 @@ export function ResultsScreen({
   recommendations: Recommendation[]
   more?: Recommendation[]
   onBrowse?: () => void
+  onRefresh?: () => void
   careNote?: string | null
   time: number
   goal?: Goal
@@ -161,6 +163,7 @@ export function ResultsScreen({
           ))}
         </ul>
       )}
+      {onRefresh && recommendations.some(rec => rec.explore) && <button type="button" onClick={onRefresh} className="mt-6 min-h-11 rounded-2xl border border-border text-sm font-medium text-primary">Try different suggestions</button>}
       {more.length > 0 && <section className="mt-10" aria-label="More options">
         <h2 className="text-xl font-semibold">More for this moment</h2>
         <p className="mt-2 text-sm text-muted-foreground">Other practices that fit your time and preferences.</p>

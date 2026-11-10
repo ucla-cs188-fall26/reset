@@ -481,3 +481,49 @@ describe("tie rotation", () => {
   })
 })
 
+describe("adaptive discovery", () => {
+  it("reaches multiple unfamiliar practices without changing the relevant anchors", () => {
+    const profile = createProfile()
+    const seen = new Set<string>()
+    let anchors: string[] | undefined
+    for (let seed = 1; seed <= 300; seed++) {
+      const result = recommend({ feeling: "boredom", time: 10 }, profile, [], seed)
+      const first = result.slice(0, 2).map(r => r.practice.id)
+      anchors ??= first
+      expect(first).toEqual(anchors)
+      expect(result.filter(r => r.explore)).toHaveLength(1)
+      seen.add(result[2].practice.id)
+      expect(recommend({ feeling: "boredom", time: 10 }, profile, [], seed)).toEqual(result)
+    }
+    expect(seen.size).toBeGreaterThan(10)
+  })
+
+  it("never lets discovery override constraints across many requests", () => {
+    const profile = createProfile({ considerations: ["panic", "trauma"], limitations: ["mobility"] })
+    for (let seed = 1; seed <= 200; seed++) {
+      const result = recommend({ feeling: "guilt", time: 5 }, profile, [], seed)
+      for (const { practice, duration } of result) {
+        expect(isEligible(practice, profile, 5)).toBe(true)
+        expect(duration).toBeLessThanOrEqual(5)
+      }
+      expect(new Set(result.map(r => r.practice.id)).size).toBe(result.length)
+    }
+  })
+
+  it("refresh excludes the previous discovery without treating it as dislike", () => {
+    const profile = createProfile()
+    const first = recommend({ feeling: "boredom", time: 10 }, profile, [], NOW)
+    const next = recommend({ feeling: "boredom", time: 10 }, profile, [], NOW + 1, PRACTICES, false, [first[2].practice.id])
+    expect(next[2].practice.id).not.toBe(first[2].practice.id)
+    expect(profile.outcomes).toEqual({})
+  })
+
+  it("responds to changing outcomes even after a long positive history", () => {
+    let profile = createProfile({ outcomes: { a: { n: 100, sum: 300 } } })
+    profile = recordOutcome(profile, "a", 0)
+    expect(personalFit(profile, "a")).toBeCloseTo(0.5)
+    profile = recordOutcome(profile, "a", 0)
+    expect(personalFit(profile, "a")).toBeCloseTo(0.25)
+    expect(isRetired(profile, "a")).toBe(true)
+  })
+})
