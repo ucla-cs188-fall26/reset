@@ -73,6 +73,17 @@ export function NowScreen({
         ))}
       </motion.div>
 
+      <details className="mt-5 text-sm text-muted-foreground">
+        <summary className="cursor-pointer py-2 text-primary">What do these feelings mean?</summary>
+        <dl className="mt-3 space-y-5">
+          {FEELING_OPTIONS.map(option => <div key={option.value}>
+            <dt className="font-semibold text-foreground">{option.label}</dt>
+            <dd className="mt-1 leading-relaxed"><strong>The feeling:</strong> {option.feeling}</dd>
+            <dd className="mt-1 leading-relaxed"><strong>The impact:</strong> {option.impact}</dd>
+          </div>)}
+        </dl>
+      </details>
+
       {onBrowse && <button type="button" onClick={onBrowse} className="mt-5 min-h-11 rounded-2xl border border-border text-sm font-medium text-primary">Browse all practices</button>}
 
       {/* Darker than muted-foreground: at 14px on the page background that

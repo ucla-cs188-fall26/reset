@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { PRACTICES, type Category } from "./practice-data"
+import { FEELING_OPTIONS, PRACTICES, type Category } from "./practice-data"
 
 /**
  * Category targets from the friction-redesign spec. Diversity selection can
@@ -10,7 +10,7 @@ const CATEGORY_TARGETS: Record<Category, number> = {
   breathwork: 10,
   meditation: 7,
   relaxation: 4,
-  journaling: 4,
+  journaling: 10,
   visualization: 4,
   movement: 4,
   gratitude: 3,
@@ -90,9 +90,9 @@ describe("per-practice invariants", () => {
     }
   })
 
-  it("can be matched by at least one feeling and one goal", () => {
+  it("has goal coverage and only known feeling tags", () => {
     for (const practice of PRACTICES) {
-      expect(practice.feelings.length, practice.id).toBeGreaterThan(0)
+      expect(practice.feelings.every(feeling => FEELING_OPTIONS.some(option => option.value === feeling)), practice.id).toBe(true)
       expect(practice.goals.length, practice.id).toBeGreaterThan(0)
     }
   })

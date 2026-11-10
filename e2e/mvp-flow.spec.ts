@@ -16,14 +16,14 @@ test.beforeEach(async ({ page }) => {
 test("reaches recommendations in a single tap, with no onboarding gate", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "How are you right now?" })).toBeVisible()
 
-  await page.getByRole("button", { name: "Anxious", exact: true }).click()
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
 
   await expect(page.getByRole("heading", { name: "Three things that may help." })).toBeVisible()
   await expect(page.getByRole("listitem")).toHaveCount(3)
 })
 
 test("offers three different kinds of practice rather than three of the same", async ({ page }) => {
-  await page.getByRole("button", { name: "Anxious", exact: true }).click()
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Three things that may help." })).toBeVisible()
 
   const cards = page.getByRole("listitem")
@@ -36,7 +36,7 @@ test("offers three different kinds of practice rather than three of the same", a
 })
 
 test("completes a practice and remembers it locally", async ({ page }) => {
-  await page.getByRole("button", { name: "Anxious", exact: true }).click()
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
   await page.getByRole("listitem").first().getByRole("button").click()
 
   await page.getByRole("button", { name: "Begin", exact: true }).click()
@@ -52,7 +52,7 @@ test("completes a practice and remembers it locally", async ({ page }) => {
 })
 
 test("refines results in place without leaving the screen", async ({ page }) => {
-  await page.getByRole("button", { name: "Anxious", exact: true }).click()
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Three things that may help." })).toBeVisible()
 
   await page.getByRole("button", { name: "20+ min" }).click()
@@ -63,7 +63,7 @@ test("refines results in place without leaving the screen", async ({ page }) => 
 })
 
 test("keeps prayer practices out of results until the user opts in", async ({ page }) => {
-  await page.getByRole("button", { name: "Lonely", exact: true }).click()
+  await page.getByRole("button", { name: "Loneliness", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Three things that may help." })).toBeVisible()
   await expect(page.getByText("Centering Prayer")).toHaveCount(0)
   await expect(page.getByText("Lectio Divina")).toHaveCount(0)
@@ -77,7 +77,7 @@ test("treats the safety sheet as optional rather than a gate", async ({ page }) 
   await sheet.getByRole("checkbox", { name: "Panic or air hunger" }).click()
   await sheet.getByRole("button", { name: "Done" }).click()
 
-  await page.getByRole("button", { name: "Anxious", exact: true }).click()
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Three things that may help." })).toBeVisible()
 
   // Breath-hold practices are gated out for panic, not merely down-ranked.
@@ -95,7 +95,7 @@ test("main flow has no serious accessibility violations", async ({ page }) => {
   }
 
   expect(await scan()).toEqual([])
-  await page.getByRole("button", { name: "Anxious", exact: true }).click()
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
   await expect(page.getByRole("heading", { name: "Three things that may help." })).toBeVisible()
   expect(await scan()).toEqual([])
 })
@@ -115,7 +115,7 @@ test("legal and safety pages have no serious accessibility violations", async ({
 
 
 test("guidance detail and active practice are accessible", async ({ page }) => {
-  await page.getByRole("button", { name: "Anxious", exact: true }).click()
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
   await page.getByRole("listitem").first().getByRole("button").click()
   for (const action of ["Begin", "Finish practice"]) {
     await expect(page.getByRole("button", { name: action, exact: true })).toBeVisible()
@@ -127,7 +127,7 @@ test("guidance detail and active practice are accessible", async ({ page }) => {
 })
 
 test("skipping reflection keeps the completion without recording a rating", async ({ page }) => {
-  await page.getByRole("button", { name: "Anxious", exact: true }).click()
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
   await expect(page.getByRole("button", { name: "Stress relief", exact: true })).toHaveAttribute("aria-pressed", "true")
   await page.getByRole("listitem").first().getByRole("button").click()
   await page.getByRole("button", { name: "Begin", exact: true }).click()

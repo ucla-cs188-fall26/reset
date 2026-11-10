@@ -33,7 +33,7 @@ describe("entry flow", () => {
     const user = userEvent.setup()
     render(<Page />)
 
-    await user.click(await screen.findByRole("button", { name: "Anxious" }))
+    await user.click(await screen.findByRole("button", { name: "Anxiety" }))
 
     expect(await screen.findByRole("heading", { name: /three things that may help/i })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Stress relief" })).toHaveAttribute("aria-pressed", "true")
@@ -43,7 +43,7 @@ describe("entry flow", () => {
     const user = userEvent.setup()
     render(<Page />)
 
-    await user.click(await screen.findByRole("button", { name: "Anxious" }))
+    await user.click(await screen.findByRole("button", { name: "Anxiety" }))
     await screen.findByRole("heading", { name: /three things that may help/i })
 
     const cards = screen.getAllByRole("listitem")
@@ -54,11 +54,23 @@ describe("entry flow", () => {
     }
   })
 
+  it("offers Frustrated and opens emotional-balance recommendations", async () => {
+    const user = userEvent.setup()
+    render(<Page />)
+
+    await user.click(await screen.findByRole("button", { name: "Frustration" }))
+
+    expect(screen.queryByRole("button", { name: "Focused" })).not.toBeInTheDocument()
+    expect(await screen.findByRole("heading", { name: /three things that may help/i })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Emotional balance" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getAllByRole("listitem")).toHaveLength(3)
+  })
+
   it("never suggests a prayer practice before the user opts in", async () => {
     const user = userEvent.setup()
     render(<Page />)
 
-    await user.click(await screen.findByRole("button", { name: "Lonely" }))
+    await user.click(await screen.findByRole("button", { name: "Loneliness" }))
     await screen.findByRole("heading", { name: /three things that may help/i })
 
     expect(screen.queryByText(/Centering Prayer/i)).not.toBeInTheDocument()
@@ -86,3 +98,4 @@ it("does not reopen a recent practice excluded by current preferences", async ()
   await screen.findByRole("heading", { name: /how are you right now/i })
   expect(screen.queryByRole("button", { name: /Box Breathing/ })).not.toBeInTheDocument()
 })
+

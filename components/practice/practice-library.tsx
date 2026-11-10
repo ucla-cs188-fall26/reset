@@ -16,6 +16,7 @@ export function PracticeLibrary({ profile, onOpen, onBack }: {
   const practices = PRACTICES.filter(p => {
     if (!isPracticeAvailable(p.id)) return false
     const searchable = [p.name, p.categoryLabel, p.difficulty, p.evidenceStrength,
+      ...p.feelings,
       ...FEELING_OPTIONS.filter(option => p.feelings.includes(option.value)).map(option => option.label),
       ...GOAL_OPTIONS.filter(option => p.goals.includes(option.value)).map(option => option.label),
     ].join(" ").toLowerCase()

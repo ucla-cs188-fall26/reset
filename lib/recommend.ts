@@ -1,3 +1,4 @@
+import { PRIMARY_PRACTICES } from "./feeling-support"
 import { isPracticeAvailable } from "./practice-availability"
 import {
   PRACTICES,
@@ -94,7 +95,7 @@ const EVIDENCE_VALUE: Record<EvidenceStrength, number> = {
   Traditional: 0.1,
 }
 
-/** Feelings for which brief extended-exhale breathwork outperforms meditation. */
+/** Product heuristic for brief settling support; not a measure of severity. */
 export const ACUTE_FEELINGS: Feeling[] = ["anxious", "overwhelmed"]
 
 const ACUTE_TIME_LIMIT = 5
@@ -126,12 +127,12 @@ const AFFINITY_SATURATION = 5
 export const GOAL_BY_FEELING: Record<Feeling, Goal> = {
   anxious: "stress-relief",
   overwhelmed: "stress-relief",
-  restless: "stress-relief",
-  sad: "emotional-balance",
+  resentment: "emotional-balance",
+  guilt: "emotional-balance",
   lonely: "emotional-balance",
-  unmotivated: "energy",
-  calm: "reflection",
-  focused: "focus",
+  boredom: "energy",
+  insecurity: "confidence",
+  frustrated: "emotional-balance",
 }
 
 export function deriveGoal(answers: NowAnswers): Goal | undefined {
@@ -265,7 +266,7 @@ export function fit(
   let score = 0
 
   if (answers.feeling && practice.feelings.includes(answers.feeling)) {
-    score += WEIGHTS.FEELING_MATCH
+    score += WEIGHTS.FEELING_MATCH * (PRIMARY_PRACTICES[answers.feeling].includes(practice.id) ? 1 : 0.65)
   }
   if (goal && practice.goals.includes(goal)) {
     score += WEIGHTS.GOAL_MATCH
@@ -398,17 +399,6 @@ export function selectWithExploration(
  * Reasons
  * ------------------------------------------------------------------ */
 
-const FEELING_LABEL: Record<Feeling, string> = {
-  anxious: "anxious",
-  restless: "restless",
-  sad: "low",
-  unmotivated: "unmotivated",
-  overwhelmed: "overwhelmed",
-  lonely: "lonely",
-  calm: "calm",
-  focused: "focused",
-}
-
 /**
  * Say what makes THIS practice different from the other two on screen.
  *
@@ -422,11 +412,9 @@ export function buildReason(
   answers: NowAnswers,
   timeBudget: number,
 ): string {
-  // The acute claim is genuinely distinguishing: it says why this practice
-  // beats the alternatives in this particular moment, not merely that it
-  // matches the query.
+  // Describe the intended support without claiming comparative efficacy.
   if (isAcute(answers, timeBudget) && practice.acuteCalming && answers.feeling) {
-    return `In head-to-head research, brief breathing like this calms an ${FEELING_LABEL[answers.feeling]} moment faster than meditation.`
+    return `Try a steady breathing pattern to make room for a pause. ${practice.tagline}`
   }
   // Each practice's tagline describes the practice itself, so no two cards
   // can end up saying the same thing.
@@ -454,11 +442,13 @@ export function recommend(
       score: fit(practice, answers, profile, timeBudget) * recencyFactor(practice.id, recents, now),
     }))
 
-  // Discovery is a luxury of calm moments; in acute distress every slot
-  // goes to the best help we know of.
+  // Keep brief anxiety/overwhelm sessions focused on familiar support.
   const allowExplore = !isAcute(answers, timeBudget)
 
-  const top = selectWithExploration(scored, profile, 3, {
+  const relevant = scored.filter(({ practice }) =>
+    answers.feeling ? practice.feelings.includes(answers.feeling) || Boolean(answers.goal && practice.goals.includes(answers.goal)) : true,
+  )
+  const top = selectWithExploration(relevant.length ? relevant : scored, profile, 3, {
     allowExplore,
     seed: profile.completions,
   })
@@ -482,7 +472,7 @@ export function careNote(answers: NowAnswers, profile: Profile): string | null {
   }
   if (
     profile.considerations.includes("low-mood") &&
-    (answers.feeling === "sad" || goal === "emotional-balance")
+    (goal === "emotional-balance")
   ) {
     return "If low mood has been with you a while, these practices work best alongside proper support. You deserve both."
   }

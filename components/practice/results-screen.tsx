@@ -1,13 +1,15 @@
 "use client"
 
+import { FEELING_SUPPORT } from "@/lib/feeling-support"
 import { motion } from "motion/react"
 import { ArrowLeft } from "lucide-react"
 import { PracticeIcon } from "./practice-icon"
 import { Chip, EvidenceBadge, PrimaryButton, accentBg } from "./ui-kit"
-import { GOAL_OPTIONS, TIME_OPTIONS, type Goal } from "@/lib/practice-data"
+import { GOAL_OPTIONS, TIME_OPTIONS, type Goal, type Feeling } from "@/lib/practice-data"
 import type { Recommendation } from "@/lib/recommend"
 
 export function ResultsScreen({
+  feeling,
   recommendations,
   more = [],
   onBrowse,
@@ -19,6 +21,7 @@ export function ResultsScreen({
   onOpen,
   onBack,
 }: {
+  feeling?: Feeling
   recommendations: Recommendation[]
   more?: Recommendation[]
   onBrowse?: () => void
@@ -51,8 +54,9 @@ export function ResultsScreen({
       >
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-primary">For this moment</p>
         <h1 className="mt-3 text-balance text-3xl font-semibold leading-tight tracking-tight text-foreground">
-          Three things that may help.
+          {recommendations.length === 3 ? "Three things that may help." : recommendations.length === 0 ? "Let’s find something that fits." : "Something that may help."}
         </h1>
+        {feeling && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{FEELING_SUPPORT[feeling]}</p>}
       </motion.header>
 
       {/* Refinement happens here, after a recommendation exists — never before it. */}

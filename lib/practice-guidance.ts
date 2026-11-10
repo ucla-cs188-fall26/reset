@@ -1,3 +1,4 @@
+import { STATE_PRACTICES } from "./state-practices"
 import type { Step } from "./practice-data"
 import { BREATHING_GUIDANCE } from "./breathing-guidance"
 
@@ -31,6 +32,10 @@ const timed = (...args: Parameters<typeof cards>): PracticeGuidance => ({ ...car
  * Audio-led entries still need recordings. Four entries remain deferred.
  */
 export const PRACTICE_GUIDANCE: Record<string, PracticeGuidance> = {
+  ...Object.fromEntries(STATE_PRACTICES.map(practice => [practice.id, {
+    mode: "cards" as const, preparation: practice.whatIsIt,
+    steps: practice.howTo, closing: practice.closing,
+  }])),
   "yoga-nidra": {
     mode: "audio",
     preparation: "Lie on your bed or a mat and get comfortable. The recording guides your attention through the body with long quiet pauses. If sleep comes, let yourself drift. You can move or stop at any time.",

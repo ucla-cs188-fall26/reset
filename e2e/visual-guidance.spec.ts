@@ -4,7 +4,7 @@ import { PRACTICES } from "../lib/practice-data"
 import { createProfile } from "../lib/recommend"
 import { isPracticeAvailable } from "../lib/practice-availability"
 
-for (const id of ["legs-up-the-wall", "focused-attention", "cyclic-sighing", "body-scan", "walking-meditation", "values-writing", "resonance-breathing"]) {
+for (const id of ["legs-up-the-wall", "focused-attention", "cyclic-sighing", "body-scan", "walking-meditation", "values-writing", "resonance-breathing", "one-small-step", "connection-step", "repair-with-care", "curiosity-step", "boundary-writing", "balanced-perspective"]) {
   test(`${id} has a usable mobile guide`, async ({ page }, testInfo) => {
     test.skip(!isPracticeAvailable(id), "Practice is parked")
     const practice = PRACTICES.find(p => p.id === id)!

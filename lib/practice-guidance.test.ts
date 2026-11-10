@@ -3,10 +3,10 @@ import { PRACTICES } from "./practice-data"
 import { breathCue, DEFERRED_GUIDANCE, PRACTICE_GUIDANCE } from "./practice-guidance"
 
 describe("guidance coverage", () => {
-  it("covers 36 practices and explicitly defers the remaining three", () => {
+  it("covers 42 practices and explicitly defers the remaining three", () => {
     const active = Object.keys(PRACTICE_GUIDANCE)
     const deferred = Object.keys(DEFERRED_GUIDANCE)
-    expect(active).toHaveLength(36)
+    expect(active).toHaveLength(42)
     expect(deferred).toHaveLength(3)
     expect(active.filter(id => deferred.includes(id))).toEqual([])
     expect([...active, ...deferred].sort()).toEqual(PRACTICES.map(p => p.id).sort())

@@ -1,14 +1,15 @@
+import { STATE_PRACTICES } from "./state-practices"
 import nidraAudio from "@/content/yoga-nidra-audio.json"
 
 export type Feeling =
   | "anxious"
-  | "restless"
-  | "sad"
-  | "unmotivated"
+  | "resentment"
+  | "guilt"
+  | "boredom"
   | "overwhelmed"
   | "lonely"
-  | "calm"
-  | "focused"
+  | "insecurity"
+  | "frustrated"
 
 export type Goal =
   | "sleep"
@@ -100,6 +101,7 @@ export interface Practice {
 }
 
 export const PRACTICES: Practice[] = [
+  ...STATE_PRACTICES,
   {
     id: "cyclic-sighing",
     name: "Cyclic Sighing",
@@ -132,7 +134,7 @@ export const PRACTICES: Practice[] = [
       "If focusing on the breath itself makes you more anxious, try a walk or grounding instead.",
     ],
     benefits: ["Rapid calm", "Lower arousal", "Brighter mood"],
-    feelings: ["anxious", "overwhelmed", "restless"],
+    feelings: ["anxious", "overwhelmed", "frustrated"],
     goals: ["stress-relief", "emotional-balance", "focus"],
     places: ["home", "desk", "outside", "bed", "walking"],
     acuteCalming: true,
@@ -167,7 +169,7 @@ export const PRACTICES: Practice[] = [
     ],
     whenNotTo: ["If slow breathing feels effortful at first, shorten the counts — comfort matters more than exact timing."],
     benefits: ["Steadier nerves", "Balanced arousal", "Everyday resilience"],
-    feelings: ["anxious", "overwhelmed", "calm", "focused"],
+    feelings: ["anxious", "overwhelmed", "frustrated"],
     goals: ["stress-relief", "emotional-balance", "focus"],
     places: ["home", "desk", "outside", "bed"],
     acuteCalming: true,
@@ -201,7 +203,7 @@ export const PRACTICES: Practice[] = [
       "Breath holds feel uncomfortable for some people prone to panic — if holding your breath spikes anxiety, choose cyclic sighing instead.",
     ],
     benefits: ["Calmer body", "Composure", "Clearer focus"],
-    feelings: ["anxious", "overwhelmed", "restless", "focused"],
+    feelings: ["anxious", "overwhelmed"],
     goals: ["stress-relief", "focus", "emotional-balance"],
     places: ["home", "desk", "outside", "bed"],
     breathHolds: true,
@@ -237,7 +239,7 @@ export const PRACTICES: Practice[] = [
       "For ongoing, chronic insomnia, the first-line treatment is CBT-I with a professional; breathing is a helpful adjunct, not a substitute.",
     ],
     benefits: ["Easier sleep onset", "Physical calm", "Quieter mind"],
-    feelings: ["anxious", "restless", "overwhelmed"],
+    feelings: ["anxious", "overwhelmed"],
     goals: ["sleep", "stress-relief"],
     places: ["bed", "home"],
     breathHolds: true,
@@ -272,7 +274,7 @@ export const PRACTICES: Practice[] = [
       "Deep relaxation with eyes closed can occasionally feel destabilizing after trauma — keep sessions short and stop if it feels wrong.",
     ],
     benefits: ["Deep rest", "Faster sleep onset", "Recovery"],
-    feelings: ["restless", "overwhelmed", "anxious", "unmotivated"],
+    feelings: ["overwhelmed", "anxious"],
     goals: ["sleep", "stress-relief", "energy"],
     places: ["bed", "home"],
     traumaSensitive: true,
@@ -307,7 +309,7 @@ export const PRACTICES: Practice[] = [
     ],
     whenNotTo: ["Skip or soften the tensing step for any injured or painful area."],
     benefits: ["Released tension", "Better sleep quality", "Body awareness"],
-    feelings: ["anxious", "restless", "overwhelmed"],
+    feelings: ["anxious", "overwhelmed", "frustrated"],
     goals: ["sleep", "stress-relief", "emotional-balance"],
     places: ["bed", "home"],
   },
@@ -340,7 +342,7 @@ export const PRACTICES: Practice[] = [
       "Prolonged body attention can heighten distress for some people with trauma histories or dissociation — prefer short, guided versions or a walking practice instead.",
     ],
     benefits: ["Released tension", "Present awareness", "Deeper rest"],
-    feelings: ["restless", "overwhelmed", "anxious"],
+    feelings: ["overwhelmed", "anxious"],
     goals: ["sleep", "stress-relief", "emotional-balance"],
     places: ["bed", "home"],
     traumaSensitive: true,
@@ -375,7 +377,7 @@ export const PRACTICES: Practice[] = [
       "For acute distress right now, brief breathwork acts faster than meditation.",
     ],
     benefits: ["Sharper focus", "Less distraction", "Mental clarity"],
-    feelings: ["focused", "restless", "calm"],
+    feelings: ["boredom", "insecurity"],
     goals: ["focus", "reflection", "stress-relief"],
     places: ["desk", "home"],
   },
@@ -408,7 +410,7 @@ export const PRACTICES: Practice[] = [
       "Carries a higher chance of feeling destabilizing for beginners and for people with trauma histories — build up with focused or movement practices first.",
     ],
     benefits: ["Equanimity", "Spaciousness", "Less reactivity"],
-    feelings: ["calm", "focused"],
+    feelings: ["resentment"],
     goals: ["emotional-balance", "reflection"],
     places: ["home", "outside"],
     traumaSensitive: true,
@@ -445,7 +447,7 @@ export const PRACTICES: Practice[] = [
       "Directing kindness at yourself can initially stir up grief or self-criticism (sometimes called backdraft). If that happens, ease in via a loved one first — or pause.",
     ],
     benefits: ["More connection", "Softer self-talk", "Warmth"],
-    feelings: ["lonely", "sad", "overwhelmed"],
+    feelings: ["lonely", "overwhelmed", "insecurity"],
     goals: ["emotional-balance", "confidence", "reflection"],
     places: ["home", "outside", "bed"],
   },
@@ -478,7 +480,7 @@ export const PRACTICES: Practice[] = [
       "Kindness toward yourself can initially surface difficult feelings. Go slowly, and step away if it becomes overwhelming.",
     ],
     benefits: ["Softer self-talk", "Steadier mood", "Resilience"],
-    feelings: ["sad", "lonely", "overwhelmed", "unmotivated"],
+    feelings: ["lonely", "overwhelmed", "frustrated", "guilt", "insecurity", "resentment"],
     goals: ["confidence", "emotional-balance", "reflection"],
     places: ["home", "desk", "outside", "bed"],
   },
@@ -514,7 +516,7 @@ export const PRACTICES: Practice[] = [
       "If low mood is persistent or heavy, this works best alongside — never instead of — proper support from a professional.",
     ],
     benefits: ["Brighter outlook", "Perspective", "A gentle ritual"],
-    feelings: ["sad", "unmotivated", "lonely", "calm"],
+    feelings: ["lonely"],
     goals: ["reflection", "emotional-balance", "confidence"],
     places: ["home", "desk", "bed"],
   },
@@ -551,7 +553,7 @@ export const PRACTICES: Practice[] = [
       "For trauma processing, this is best done with professional support.",
     ],
     benefits: ["Less rumination", "Clarity", "Emotional release"],
-    feelings: ["overwhelmed", "sad", "anxious"],
+    feelings: ["overwhelmed", "anxious", "frustrated", "resentment", "guilt"],
     goals: ["reflection", "emotional-balance", "stress-relief"],
     places: ["home", "desk"],
   },
@@ -582,7 +584,7 @@ export const PRACTICES: Practice[] = [
     keyReferences: ["Mindful movement literature; recommended for restlessness in clinical mindfulness programs"],
     whenNotTo: ["Needs a safe space to walk — trade for a seated breath practice when that's unavailable."],
     benefits: ["Grounding", "Steadier energy", "Fresh air"],
-    feelings: ["restless", "unmotivated", "anxious", "overwhelmed"],
+    feelings: ["anxious", "overwhelmed", "frustrated", "boredom", "resentment"],
     goals: ["energy", "stress-relief", "focus"],
     places: ["walking", "outside"],
     needsMovement: true,
@@ -614,7 +616,7 @@ export const PRACTICES: Practice[] = [
     keyReferences: ["Guided imagery literature in clinical and sport psychology"],
     whenNotTo: ["Some minds don't visualize easily — a breathing or writing practice may serve you better."],
     benefits: ["More confidence", "Creative spark", "Calm focus"],
-    feelings: ["unmotivated", "anxious", "calm"],
+    feelings: ["anxious", "insecurity"],
     goals: ["confidence", "creativity", "focus"],
     places: ["home", "desk", "bed"],
   },
@@ -645,7 +647,7 @@ export const PRACTICES: Practice[] = [
     keyReferences: ["Christian contemplative tradition (Keating); limited modern trials"],
     whenNotTo: ["Only meaningful if it aligns with your beliefs — a secular stillness practice offers a similar shape."],
     benefits: ["Connection", "Peace", "Meaning"],
-    feelings: ["lonely", "sad", "calm"],
+    feelings: ["lonely"],
     goals: ["reflection", "emotional-balance"],
     places: ["home", "outside", "bed"],
     religiousOnly: true,
@@ -679,7 +681,7 @@ export const PRACTICES: Practice[] = [
       "Skip if your nose is congested — straining to breathe through a blocked nostril defeats the purpose.",
     ],
     benefits: ["Balance", "Light focus", "Steadier breath"],
-    feelings: ["restless", "anxious", "focused"],
+    feelings: ["anxious"],
     goals: ["stress-relief", "focus", "emotional-balance"],
     places: ["home", "desk"],
   },
@@ -712,7 +714,7 @@ export const PRACTICES: Practice[] = [
       "If labeling turns into analyzing or self-criticism, switch to a body-based practice instead.",
     ],
     benefits: ["Perspective", "Less reactivity", "Clarity"],
-    feelings: ["overwhelmed", "restless", "focused", "calm"],
+    feelings: ["overwhelmed", "frustrated", "resentment", "insecurity", "guilt"],
     goals: ["emotional-balance", "reflection", "focus"],
     places: ["home", "desk", "outside"],
   },
@@ -747,7 +749,7 @@ export const PRACTICES: Practice[] = [
       "Learning it takes repetition — a first session may feel like nothing much is happening.",
     ],
     benefits: ["Deep release", "Calmer body", "Better sleep"],
-    feelings: ["anxious", "restless", "overwhelmed"],
+    feelings: ["anxious", "overwhelmed"],
     goals: ["stress-relief", "sleep", "emotional-balance"],
     places: ["home", "bed"],
   },
@@ -781,7 +783,7 @@ export const PRACTICES: Practice[] = [
       "Come down if your feet tingle or go numb.",
     ],
     benefits: ["Physical rest", "Ease", "Wind-down"],
-    feelings: ["overwhelmed", "restless", "unmotivated"],
+    feelings: ["overwhelmed"],
     goals: ["stress-relief", "sleep"],
     places: ["home", "bed"],
   },
@@ -816,7 +818,7 @@ export const PRACTICES: Practice[] = [
       "If it slides into listing how you fall short of your values, stop — that is the opposite of the intent.",
     ],
     benefits: ["Perspective", "Steadiness", "Self-respect"],
-    feelings: ["unmotivated", "sad", "overwhelmed"],
+    feelings: ["overwhelmed", "guilt", "boredom", "insecurity"],
     goals: ["confidence", "reflection", "emotional-balance"],
     places: ["home", "desk"],
   },
@@ -849,7 +851,7 @@ export const PRACTICES: Practice[] = [
       "If it becomes a daily rehearsal of the same grievance, switch to expressive writing or values writing.",
     ],
     benefits: ["Mental clearing", "Creative flow", "Self-knowledge"],
-    feelings: ["restless", "overwhelmed", "unmotivated"],
+    feelings: ["overwhelmed", "boredom"],
     goals: ["creativity", "reflection", "stress-relief"],
     places: ["home", "desk"],
   },
@@ -882,7 +884,7 @@ export const PRACTICES: Practice[] = [
       "Not a substitute for treatment if worry is persistent and interfering — this pairs with professional support rather than replacing it.",
     ],
     benefits: ["Contained worry", "Clearer head", "Boundaries"],
-    feelings: ["anxious", "overwhelmed", "restless"],
+    feelings: ["anxious", "overwhelmed"],
     goals: ["stress-relief", "focus", "sleep"],
     places: ["home", "desk"],
   },
@@ -918,7 +920,7 @@ export const PRACTICES: Practice[] = [
       "If imagining a good future mostly highlights the gap with the present, try gratitude or self-compassion instead.",
     ],
     benefits: ["Optimism", "Motivation", "Direction"],
-    feelings: ["unmotivated", "sad", "lonely"],
+    feelings: ["lonely", "boredom", "insecurity"],
     goals: ["confidence", "energy", "reflection"],
     places: ["home", "desk", "outside"],
   },
@@ -951,7 +953,7 @@ export const PRACTICES: Practice[] = [
       "If unwanted images intrude, open your eyes and switch to a grounding or movement practice.",
     ],
     benefits: ["Calm", "A place to return to", "Steadier feeling"],
-    feelings: ["anxious", "overwhelmed", "restless"],
+    feelings: ["anxious", "overwhelmed"],
     goals: ["stress-relief", "sleep", "emotional-balance"],
     places: ["home", "desk", "bed"],
   },
@@ -984,7 +986,7 @@ export const PRACTICES: Practice[] = [
       "If a stern or immovable image feels harsh rather than steadying, loving-kindness may suit you better.",
     ],
     benefits: ["Groundedness", "Perspective", "Stability"],
-    feelings: ["overwhelmed", "restless", "sad"],
+    feelings: ["overwhelmed", "frustrated", "insecurity", "resentment"],
     goals: ["emotional-balance", "confidence", "reflection"],
     places: ["home", "outside"],
   },
@@ -1018,7 +1020,7 @@ export const PRACTICES: Practice[] = [
       "Work within your range if you have joint or back problems.",
     ],
     benefits: ["Released tension", "Body awareness", "Comfort"],
-    feelings: ["restless", "unmotivated", "overwhelmed"],
+    feelings: ["overwhelmed"],
     goals: ["stress-relief", "energy", "emotional-balance"],
     places: ["home", "desk", "outside"],
     needsMovement: true,
@@ -1055,7 +1057,7 @@ export const PRACTICES: Practice[] = [
       "Needs somewhere you feel safe walking — otherwise try imagery indoors instead.",
     ],
     benefits: ["Perspective", "Lifted mood", "Less rumination"],
-    feelings: ["sad", "lonely", "unmotivated", "overwhelmed"],
+    feelings: ["lonely", "overwhelmed", "boredom"],
     goals: ["emotional-balance", "energy", "creativity", "reflection"],
     places: ["outside", "walking"],
     needsMovement: true,
@@ -1089,7 +1091,7 @@ export const PRACTICES: Practice[] = [
       "Use a chair-based version or skip if standing and shifting weight is unsteady for you.",
     ],
     benefits: ["Calm energy", "Balance", "Embodiment"],
-    feelings: ["restless", "unmotivated", "anxious", "calm"],
+    feelings: ["anxious"],
     goals: ["energy", "stress-relief", "emotional-balance"],
     places: ["home", "outside"],
     needsMovement: true,
@@ -1126,7 +1128,7 @@ export const PRACTICES: Practice[] = [
       "On a genuinely hard day, forcing this can feel dismissive. Self-compassion may fit better.",
     ],
     benefits: ["Brighter outlook", "Noticing more", "Better sleep"],
-    feelings: ["sad", "unmotivated", "calm", "lonely"],
+    feelings: ["lonely", "insecurity"],
     goals: ["emotional-balance", "reflection", "confidence"],
     places: ["home", "bed", "desk"],
   },
@@ -1161,7 +1163,7 @@ export const PRACTICES: Practice[] = [
       "If the relationship is complicated or painful, expressive writing gives you more room than a thank-you.",
     ],
     benefits: ["Connection", "Warmth", "Meaning"],
-    feelings: ["lonely", "sad", "calm"],
+    feelings: ["lonely"],
     goals: ["emotional-balance", "reflection", "confidence"],
     places: ["home", "desk"],
   },
@@ -1194,7 +1196,7 @@ export const PRACTICES: Practice[] = [
       "If reviewing the day turns into an inventory of failures, three good things is the gentler shape.",
     ],
     benefits: ["Meaning", "Reflection", "Gratitude"],
-    feelings: ["calm", "sad", "lonely"],
+    feelings: ["lonely", "guilt"],
     goals: ["reflection", "emotional-balance"],
     places: ["home", "bed"],
     religiousOnly: true,
@@ -1228,7 +1230,7 @@ export const PRACTICES: Practice[] = [
       "Only meaningful if the text holds significance for you — focused attention offers a similar shape without it.",
     ],
     benefits: ["Depth", "Meaning", "Quiet focus"],
-    feelings: ["calm", "lonely", "restless"],
+    feelings: ["lonely"],
     goals: ["reflection", "focus", "emotional-balance"],
     places: ["home"],
     religiousOnly: true,
@@ -1264,7 +1266,7 @@ export const PRACTICES: Practice[] = [
       "Skip during an ear infection or if humming aggravates ringing in the ears.",
     ],
     benefits: ["Settling", "Longer exhale", "Easy focus"],
-    feelings: ["anxious", "restless", "overwhelmed"],
+    feelings: ["anxious", "overwhelmed"],
     goals: ["stress-relief", "sleep", "emotional-balance"],
     places: ["home", "bed"],
     acuteCalming: true,
@@ -1298,7 +1300,7 @@ export const PRACTICES: Practice[] = [
       "Ease off if your throat feels scratchy or the sound becomes effortful.",
     ],
     benefits: ["Calm alertness", "Even breathing", "Steady attention"],
-    feelings: ["restless", "anxious", "focused"],
+    feelings: ["anxious"],
     goals: ["focus", "stress-relief", "emotional-balance"],
     places: ["home", "desk"],
   },
@@ -1333,7 +1335,7 @@ export const PRACTICES: Practice[] = [
       "Avoid if you are prone to panic; the rapid breathing can mimic and trigger it.",
     ],
     benefits: ["Alertness", "Energy", "Clearer head"],
-    feelings: ["unmotivated", "sad"],
+    feelings: [],
     goals: ["energy", "focus"],
     places: ["home"],
     breathHolds: true,
@@ -1369,7 +1371,7 @@ export const PRACTICES: Practice[] = [
       "Avoid if you are prone to panic or air hunger — this practice deliberately drives arousal upward.",
     ],
     benefits: ["Strong energy", "Heat", "Alertness"],
-    feelings: ["unmotivated"],
+    feelings: [],
     goals: ["energy", "confidence"],
     places: ["home"],
     breathHolds: true,
@@ -1404,7 +1406,7 @@ export const PRACTICES: Practice[] = [
       "Not ideal with asthma or a respiratory infection, as it draws cool air in through the mouth.",
     ],
     benefits: ["Cooling", "Quick settling", "Vivid focus"],
-    feelings: ["anxious", "restless", "overwhelmed"],
+    feelings: ["anxious", "overwhelmed"],
     goals: ["stress-relief", "sleep", "emotional-balance"],
     places: ["home", "outside", "bed"],
   },
@@ -1438,7 +1440,7 @@ export const PRACTICES: Practice[] = [
       "Choose the phrase yourself — an imposed one tends not to hold attention.",
     ],
     benefits: ["Somewhere to return", "Less rumination", "Steady focus"],
-    feelings: ["restless", "overwhelmed", "anxious", "lonely"],
+    feelings: ["overwhelmed", "anxious", "lonely", "frustrated", "insecurity", "resentment"],
     goals: ["focus", "reflection", "emotional-balance", "stress-relief"],
     places: ["home", "desk", "outside", "bed"],
   },
@@ -1446,15 +1448,55 @@ export const PRACTICES: Practice[] = [
 
 /* ---------------- Question definitions ---------------- */
 
-export const FEELING_OPTIONS: { value: Feeling; label: string }[] = [
-  { value: "anxious", label: "Anxious" },
-  { value: "restless", label: "Restless" },
-  { value: "sad", label: "Sad" },
-  { value: "unmotivated", label: "Unmotivated" },
-  { value: "overwhelmed", label: "Overwhelmed" },
-  { value: "lonely", label: "Lonely" },
-  { value: "calm", label: "Calm" },
-  { value: "focused", label: "Focused" },
+export const FEELING_OPTIONS: { value: Feeling; label: string; feeling: string; impact: string }[] = [
+  {
+    "value": "anxious",
+    "label": "Anxiety",
+    "feeling": "A persistent state of dread, worry, or nervousness about future uncertainties.",
+    "impact": "It triggers physical tension, a racing heart, and overthinking, making it difficult to focus on the present moment."
+  },
+  {
+    "value": "frustrated",
+    "label": "Frustration",
+    "feeling": "Aggravation that occurs when your efforts are blocked or goals are hindered.",
+    "impact": "It often leads to irritability and can quickly escalate into anger if the obstacle isn\u2019t resolved."
+  },
+  {
+    "value": "lonely",
+    "label": "Loneliness",
+    "feeling": "A painful sense of emptiness stemming from a lack of meaningful connection or feeling misunderstood.",
+    "impact": "It can occur even when surrounded by people, leading to feelings of isolation and alienation."
+  },
+  {
+    "value": "overwhelmed",
+    "label": "Overwhelm",
+    "feeling": "The sensation that the demands on your time, energy, or emotions are far exceeding your capacity to cope.",
+    "impact": "It causes mental paralysis, making even simple, everyday tasks feel monumentally difficult."
+  },
+  {
+    "value": "guilt",
+    "label": "Guilt",
+    "feeling": "A heavy internal remorse born from the belief that you have violated your own moral code or hurt someone else.",
+    "impact": "It traps the mind in a cycle of self-blame, regret, and a desire to undo past actions."
+  },
+  {
+    "value": "boredom",
+    "label": "Boredom",
+    "feeling": "A restless, empty state characterized by a lack of interest in your current environment or activities.",
+    "impact": "It creates a frustrating paradox where you want to be engaged in something meaningful but lack the motivation or options to do so."
+  },
+  {
+    "value": "resentment",
+    "label": "Resentment",
+    "feeling": "A slow-burning, bitter anger directed at a person, group, or situation due to perceived unfair treatment.",
+    "impact": "It eats away at peace of mind because it involves replaying past grievances over and over again."
+  },
+  {
+    "value": "insecurity",
+    "label": "Insecurity",
+    "feeling": "A profound lack of confidence accompanied by self-doubt and a fear of being judged or exposed as inadequate.",
+    "impact": "It drives people to constantly compare themselves to others, creating social anxiety and a fear of failure."
+  }
 ]
 
 export const GOAL_OPTIONS: { value: Goal; label: string }[] = [

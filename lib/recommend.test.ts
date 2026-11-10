@@ -10,6 +10,7 @@ import {
   createProfile,
   deriveGoal,
   fittingDuration,
+  fit,
   inferredExperience,
   isEligible,
   UNTRIED_PRIOR,
@@ -72,6 +73,32 @@ describe("weights", () => {
   })
 })
 
+describe("frustrated recommendations", () => {
+  it("defaults to emotional balance and still permits an explicit focus goal", () => {
+    expect(deriveGoal({ feeling: "frustrated" })).toBe("emotional-balance")
+    expect(deriveGoal({ feeling: "frustrated", goal: "focus" })).toBe("focus")
+  })
+
+  it("rewards frustration matches rather than inheriting the old focused matches", () => {
+    const profile = createProfile()
+    const matched = makePractice({ id: "matched", feelings: ["frustrated"] })
+    const other = makePractice({ id: "other" })
+    expect(fit(matched, { feeling: "frustrated" }, profile, 5)
+      - fit(other, { feeling: "frustrated" }, profile, 5)).toBeCloseTo(WEIGHTS.FEELING_MATCH * 0.65)
+    expect(PRACTICES.find(p => p.id === "self-compassion-break")!.feelings).toContain("frustrated")
+    expect(PRACTICES.find(p => p.id === "open-awareness")!.feelings).not.toContain("frustrated")
+  })
+
+  it("offers three distinct options at short and default durations", () => {
+    for (const time of [2, 5]) {
+      const results = recommend({ feeling: "frustrated", time }, createProfile(), [], NOW)
+      expect(results).toHaveLength(3)
+      expect(new Set(results.map(r => r.practice.id)).size).toBe(3)
+      expect(results.every(r => r.duration <= time && !r.practice.religiousOnly)).toBe(true)
+    }
+  })
+})
+
 describe("eligibility", () => {
   it("excludes breath-hold practices when panic is flagged", () => {
     const practice = makePractice({ id: "hold", breathHolds: true })
@@ -126,13 +153,13 @@ describe("eligibility", () => {
 })
 
 describe("diversity selection", () => {
-  it("never returns three practices from the same category", () => {
+  it("offers distinct categories when relevant alternatives exist", () => {
     const catalog = [
       makePractice({ id: "b1", category: "breathwork", feelings: ["anxious"] }),
       makePractice({ id: "b2", category: "breathwork", feelings: ["anxious"] }),
       makePractice({ id: "b3", category: "breathwork", feelings: ["anxious"] }),
-      makePractice({ id: "m1", category: "meditation" }),
-      makePractice({ id: "g1", category: "gratitude" }),
+      makePractice({ id: "m1", category: "meditation", feelings: ["anxious"] }),
+      makePractice({ id: "g1", category: "gratitude", feelings: ["anxious"] }),
     ]
     const results = recommend({ feeling: "anxious" }, createProfile(), [], NOW, catalog)
     const categories = results.map((r) => r.practice.category)
@@ -153,7 +180,7 @@ describe("diversity selection", () => {
     const scored = [
       { practice: makePractice({ id: "b1", category: "breathwork" }), score: 0.9 },
       { practice: makePractice({ id: "b2", category: "breathwork" }), score: 0.8 },
-      { practice: makePractice({ id: "m1", category: "meditation" }), score: 0.1 },
+      { practice: makePractice({ id: "m1", category: "meditation", feelings: ["anxious"] }), score: 0.1 },
     ]
     const picked = selectDiverse(scored, 2)
     expect(picked.map((p) => p.practice.id)).toEqual(["b1", "m1"])
@@ -212,7 +239,7 @@ describe("goal derivation", () => {
 
   it("derives a goal from feeling", () => {
     expect(deriveGoal({ feeling: "anxious" })).toBe("stress-relief")
-    expect(deriveGoal({ feeling: "unmotivated" })).toBe("energy")
+    expect(deriveGoal({ feeling: "boredom" })).toBe("energy")
   })
 
   it("lets an explicit goal override the derivation", () => {
@@ -243,7 +270,7 @@ describe("acute routing", () => {
     ]
     const results = recommend({ feeling: "anxious", time: 5 }, createProfile(), [], NOW, catalog)
     expect(results[0].practice.id).toBe("sigh")
-    expect(results[0].reason).toContain("faster than meditation")
+    expect(results[0].reason).toContain("steady breathing pattern")
   })
 
   it("drops the acute bonus once there is more time", () => {
@@ -338,12 +365,12 @@ describe("care note", () => {
   })
 
   it("surfaces support guidance for persistent low mood", () => {
-    const note = careNote({ feeling: "sad" }, createProfile({ considerations: ["low-mood"] }))
+    const note = careNote({ feeling: "guilt" }, createProfile({ considerations: ["low-mood"] }))
     expect(note).toContain("alongside proper support")
   })
 
   it("stays silent when nothing applies", () => {
-    expect(careNote({ feeling: "calm" }, createProfile())).toBeNull()
+    expect(careNote({ feeling: "insecurity" }, createProfile())).toBeNull()
   })
 })
 
@@ -382,11 +409,11 @@ describe("outcome learning", () => {
 
   it("promotes a practice the person rated well above an otherwise equal one", () => {
     const catalog = [
-      makePractice({ id: "loved", category: "meditation", feelings: ["sad"] }),
-      makePractice({ id: "meh", category: "breathwork", feelings: ["sad"] }),
+      makePractice({ id: "loved", category: "meditation", feelings: ["guilt"] }),
+      makePractice({ id: "meh", category: "breathwork", feelings: ["guilt"] }),
     ]
     const profile = recordOutcome(recordOutcome(createProfile(), "loved", 3), "loved", 3)
-    const results = recommend({ feeling: "sad" }, profile, [], NOW, catalog)
+    const results = recommend({ feeling: "guilt" }, profile, [], NOW, catalog)
     expect(results[0].practice.id).toBe("loved")
   })
 
@@ -403,15 +430,15 @@ describe("outcome learning", () => {
 
 describe("exploration", () => {
   const catalog = [
-    makePractice({ id: "known-a", category: "breathwork", feelings: ["calm"] }),
-    makePractice({ id: "known-b", category: "meditation", feelings: ["calm"] }),
-    makePractice({ id: "novel", category: "gratitude" }),
+    makePractice({ id: "known-a", category: "breathwork", feelings: ["insecurity"] }),
+    makePractice({ id: "known-b", category: "meditation", feelings: ["insecurity"] }),
+    makePractice({ id: "novel", category: "gratitude", feelings: ["insecurity"] }),
   ]
 
   it("spends the third slot on something never tried", () => {
     let profile = recordOutcome(createProfile(), "known-a", 3)
     profile = recordOutcome(profile, "known-b", 3)
-    const results = recommend({ feeling: "calm", time: 10 }, profile, [], NOW, catalog)
+    const results = recommend({ feeling: "insecurity", time: 10 }, profile, [], NOW, catalog)
     const explored = results.filter((r) => r.explore)
     expect(explored).toHaveLength(1)
     expect(explored[0].practice.id).toBe("novel")
@@ -430,7 +457,7 @@ describe("exploration", () => {
   it("falls back to a normal pick when nothing new is left", () => {
     let profile = createProfile()
     for (const p of catalog) profile = recordOutcome(profile, p.id, 2)
-    const results = recommend({ feeling: "calm", time: 10 }, profile, [], NOW, catalog)
+    const results = recommend({ feeling: "insecurity", time: 10 }, profile, [], NOW, catalog)
     expect(results).toHaveLength(3)
     expect(results.every((r) => !r.explore)).toBe(true)
   })
@@ -453,3 +480,4 @@ describe("tie rotation", () => {
     expect(winners.size).toBe(2)
   })
 })
+

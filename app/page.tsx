@@ -199,6 +199,7 @@ export default function Page() {
 
             {screen === "results" && (
               <ResultsScreen
+                feeling={answers.feeling}
                 recommendations={recommendations.slice(0, 3)}
                 more={recommendations.slice(3)}
                 onBrowse={() => setScreen("library")}

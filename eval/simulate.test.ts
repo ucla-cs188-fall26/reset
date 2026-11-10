@@ -18,7 +18,7 @@ import {
   type Profile,
 } from "../lib/recommend"
 
-const FEELINGS: Feeling[] = ["anxious","restless","sad","unmotivated","overwhelmed","lonely","calm","focused"]
+const FEELINGS: Feeling[] = ["anxious","resentment","guilt","boredom","overwhelmed","lonely","insecurity","frustrated"]
 const TIMES = [2, 5, 10, 20]
 const SESSIONS = 30
 const USERS = 300
