@@ -1,81 +1,79 @@
-# Practice
+# RESET
 
-Practice is a quiet decision-support app that helps someone choose a fitting contemplative practice for the moment they are in. A one-tap feeling check-in supplies a starting goal and time budget, both adjustable on the results screen. The app then recommends up to three evidence-informed options and guides the selected session.
+RESET recommends a short wellness practice (breathwork, meditation, movement, reflection) for how you feel right now, and adapts its suggestions to how each practice actually worked for you.
 
-The Android MVP is offline-first. Optional preferences, recent completions, and outcome ratings stay on the device; the app does not require an account, cloud database, or external API.
+The current build's on-screen name is "Practice" and its Android application ID is the placeholder `com.example.practice`. Both will change before store release.
 
-## Product flow
+## Prerequisites
 
-Now (one feeling tap) → recommendations → practice details → guided session → optional rating
+- Node.js 22 (see `.nvmrc`) and npm 10+
+- For the Android build only: Android Studio with its bundled Java 21 runtime and an Android SDK (compile/target SDK 36, min SDK 24)
 
-Browse all practices is also available directly from Now. Search matches names, categories, feelings, goals, difficulty, and evidence labels. Parked practices stay hidden.
+No account, API key, backend, or environment variables are required. All data stays on the device.
 
-The catalog currently includes breathwork, meditation, relaxation, visualization, movement, journaling, gratitude, and prayer. The catalog lives in `lib/practice-data.ts`; recommendation and eligibility rules live in `lib/recommend.ts`.
-
-## Safety
-
-Practice is a general wellness tool, not medical care, diagnosis, therapy, or crisis support. Recommendations are designed to avoid practices that may be unsuitable for considerations disclosed in the optional preferences sheet, but they cannot account for every person or situation.
-
-Policy and safety copy in this repository is a product draft and must receive appropriate legal and clinical review before public release.
-
-## Development
-
-Requirements:
-
-- Node.js 22
-- npm 10+
-- Android Studio, its bundled Java 21 runtime, and an Android SDK for native builds
+## Install and run
 
 ```bash
+git clone https://github.com/sahilpuranik/Reset.git
+cd Reset
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open http://localhost:3000. The app is laid out for a phone. In Chrome DevTools, device mode with a phone preset (for example Pixel 7) matches what the end-to-end tests use.
 
-Quality checks:
+To run the production static export instead:
 
 ```bash
-npm run typecheck
-npm run lint
-npm test
-npm run test:e2e
 npm run build
+npm start          # serves ./out on http://localhost:3000
 ```
+
+## Tests and checks
+
+```bash
+npm test             # Vitest unit and component tests
+npm run test:e2e     # Playwright end-to-end tests (mobile Chromium; builds and serves the app itself)
+npm run typecheck    # TypeScript
+npm run lint         # ESLint
+```
+
+The first time you run end-to-end tests, install the browser with `npx playwright install chromium`. If port 3000 is busy, use `PLAYWRIGHT_PORT=3123 npm run test:e2e`.
+
+## Walk through the core scenario
+
+1. **Now screen.** Under "How are you right now?", tap one of the eight feelings (Anxiety, Frustration, Loneliness, Overwhelm, Guilt, Boredom, Resentment, Insecurity). Optional: tap "Something to hold in mind?" first to set safety considerations, such as "Panic or air hunger", "Trauma sensitivity", or "Limited mobility". These permanently exclude practices that are unsuitable.
+2. **Results screen.** You see up to three suggestions, each from a different category. Use the chips to change the time (2, 5, 10, or 20+ minutes) or the goal; the list re-ranks in place. Outside brief anxiety and overwhelm sessions, one card is labelled "Explore a different kind of practice". "Try different suggestions" swaps that discovery pick.
+3. **Practice detail.** Open a card to see what the practice is, why it may help, its evidence level, and when to choose something else. Tap **Begin**.
+4. **Guided session.** Follow the breathing pacer, timed visual guide, or step cards. You can pause, go to the previous step, or end early.
+5. **Finish screen.** Answer "How did that feel?" with Much worse, No change, Better, or Much better, then tap **Done**. "Skip reflection" records the completion without a rating.
+6. **Repeat.** Back on the Now screen the practice appears under "Recently". Choose the same feeling again. A practice done in the last 24 hours ranks lower, a practice you rated well shows "You found this helpful before.", and a practice rated "Much worse" twice in a row stops appearing.
+
+"Browse all practices" on the Now screen opens the searchable library of every available practice.
+
+To reset the app to a first-run state in the browser, clear the site's local storage (key `practice.app-state`).
 
 ## Android
 
 The native shell uses Capacitor and embeds the Next.js static export.
 
 ```bash
-npm run android:sync
-npm run android:open
+npm run android:sync     # build the web app and copy it into android/
+npm run android:open     # open in Android Studio
+npm run android:build    # lint, unit-test, and assemble a debug APK
 ```
 
-To create a debug APK:
-
-```bash
-npm run android:build
-```
-
-The temporary application ID is `com.example.practice`. Replace it with a permanent reverse-domain ID before creating a Play Console listing or signing a release. Store signing, final policy approval, and Play Console publication are intentionally outside this repository.
-
-The generated launcher artwork is also a development placeholder. The existing v0/Next icons are not appropriate final branding; replace the Android adaptive icon and Play Store artwork before release.
+Store signing, the permanent application ID, final launcher artwork, and store listing are not yet in this repository.
 
 ## Architecture
 
-- `app/` — Next.js routes, metadata, and legal/safety pages
-- `components/practice/` — the product flow and shared UI
-- `lib/practice-data.ts` — practice catalog
-- `lib/recommend.ts` — deterministic ranking, eligibility, and outcome learning
-- `lib/persistence.ts` — versioned on-device preferences
-- `lib/session-clock.ts` — deadline-based session timing
-- `android/` — generated Capacitor Android project
+- `app/` – Next.js route (`page.tsx` holds the screen state machine) plus privacy, safety, and terms pages
+- `components/practice/` – screens: Now, Results, Library, Detail, guided session, Finish, Safety sheet
+- `lib/practice-data.ts` – practice catalog (39 authored, 6 currently parked and hidden)
+- `lib/recommend.ts` – recommendation engine: hard eligibility gates, then weighted fit, recency decay, category diversity, and one discovery slot
+- `lib/persistence.ts` – versioned on-device state (Capacitor Preferences on Android, localStorage on web)
+- `docs/specs/` – design specs and decision records
 
-## Current scope and deferred work
+## Safety
 
-Ratings already influence ranking and can retire repeatedly unhelpful practices. Recent entries retain the latest completion for up to 20 distinct practices; this is not a full session history. Reflection has an optional rating and no note field. There is no journal storage or retrieval UI.
-
-Full history, mood trends, favorites, routines, and additional media remain candidates for later validation, not release promises. Body Scan and Yoga Nidra are parked after visual/voice review, alongside the other parked guides.
-
-See [the pre-launch critique assessment](docs/specs/2026-09-12-mvp-critique-assessment.md) for the latest decisions and remaining limitations.
+RESET is a general wellness tool. It is not medical care, diagnosis, therapy, or crisis support. Safety and policy copy in this repository is a draft and needs legal and clinical review before public release.
