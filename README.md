@@ -2,11 +2,12 @@
 
 RESET recommends a short wellness practice (breathwork, meditation, movement, reflection) for how you feel right now, and adapts its suggestions to how each practice actually worked for you.
 
-The current build's on-screen name is "Practice" and its Android application ID is the placeholder `com.example.practice`. Both will change before store release.
+The iOS bundle ID is `com.sahilpuranik.reset`. The Android application ID is still the placeholder `com.example.practice` until a Play Store ID is chosen.
 
 ## Prerequisites
 
-- Node.js 22 (see `.nvmrc`) and npm 10+
+- Node.js 22 (see `.nvmrc`) and npm 10+. The Capacitor CLI refuses older versions.
+- For the iOS build only: Xcode 26 or later (App Store uploads require the iOS 26 SDK)
 - For the Android build only: Android Studio with its bundled Java 21 runtime and an Android SDK (compile/target SDK 36, min SDK 24)
 
 No account, API key, backend, or environment variables are required. All data stays on the device.
@@ -52,6 +53,17 @@ The first time you run end-to-end tests, install the browser with `npx playwrigh
 "Browse all practices" on the Now screen opens the searchable library of every available practice.
 
 To reset the app to a first-run state in the browser, clear the site's local storage (key `practice.app-state`).
+
+## iOS
+
+The iOS shell is a Capacitor project in `ios/` (Swift Package Manager, iPhone only).
+
+```bash
+npm run ios:sync     # build the web app and copy it into ios/
+npm run ios:open     # open in Xcode
+```
+
+App Store submission materials (listing text, privacy answers, review notes, screenshots, hostable privacy and support pages, and the remaining checklist) are in [`docs/app-store/`](docs/app-store/README.md). Regenerate store screenshots with `npm run store:screenshots`, and the app icon and launch image with `scripts/render-ios-art.sh`.
 
 ## Android
 
