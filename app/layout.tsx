@@ -5,13 +5,12 @@ import './globals.css'
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 const productionCsp =
-  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 export const metadata: Metadata = {
-  title: 'Practice — Find the right practice for this moment',
+  title: 'RESET — A short practice for how you feel right now',
   description:
-    'A quiet decision-support tool that helps you discover the most fitting contemplative practice based on how you feel right now.',
-  generator: 'v0.app',
+    'RESET suggests a short breathing, meditation, movement, or reflection practice for how you feel right now, and learns which ones help you.',
   icons: {
     icon: [
       {
@@ -33,6 +32,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'light',
+  // Lets content reach the screen edges on iOS; body padding uses env(safe-area-inset-*).
+  viewportFit: 'cover',
   themeColor: '#f7f5ef',
 }
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import Link from "next/link"
 import { motion } from "motion/react"
 import { X } from "lucide-react"
 import { PrimaryButton } from "./ui-kit"
@@ -172,8 +173,16 @@ export function SafetySheet({
         </section>
 
         <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-          Practice is a general wellness tool, not medical care, therapy, or crisis support.
+          RESET is a general wellness tool, not medical care, therapy, or crisis support.
         </p>
+        {/* Client-side links: the iOS shell serves index.html for full loads of extensionless paths. */}
+        <nav aria-label="Safety and legal" className="mt-2 flex flex-wrap gap-x-4 text-xs">
+          {[["/safety/", "Safety and urgent help"], ["/privacy/", "Privacy"], ["/terms/", "Terms"]].map(([href, label]) => (
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center text-[oklch(0.42_0.012_80)] underline underline-offset-4">
+              {label}
+            </Link>
+          ))}
+        </nav>
 
         <PrimaryButton onClick={onClose} className="mt-5">
           Done

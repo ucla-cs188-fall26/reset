@@ -155,3 +155,26 @@ test("library searches by need while keeping parked guides hidden", async ({ pag
     await expect(page.getByRole("listitem")).toHaveCount(0)
   }
 })
+
+test("reaches safety, privacy, and terms in-app without a full page load", async ({ page }) => {
+  // The iOS shell answers any full load of an extensionless path with the home
+  // page, so these pages are only reachable through client-side navigation.
+  const documentLoads: string[] = []
+  page.on("request", request => {
+    if (request.resourceType() === "document") documentLoads.push(request.url())
+  })
+
+  for (const [link, heading] of [
+    ["Safety and urgent help", "Pause when a practice does not feel safe."],
+    ["Privacy", "Your check-ins stay on your device."],
+    ["Terms", "General wellness guidance, used at your discretion."],
+  ]) {
+    await page.getByRole("button", { name: "Something to hold in mind?" }).click()
+    await page.getByRole("navigation", { name: "Safety and legal" }).getByRole("link", { name: link, exact: true }).click()
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible()
+    await page.getByRole("link", { name: "← Back to RESET" }).click()
+    await expect(page.getByRole("heading", { name: "How are you right now?" })).toBeVisible()
+  }
+
+  expect(documentLoads).toEqual([])
+})
