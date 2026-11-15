@@ -10,6 +10,8 @@ import { motionTokens } from "@/lib/motion-tokens"
 import { createSessionClock, elapsedSeconds, pauseSessionClock, remainingSeconds, resumeSessionClock } from "@/lib/session-clock"
 import { GhostButton, PrimaryButton } from "./ui-kit"
 import { GuidanceVisual } from "./guidance-visual"
+import { BreathingPacer } from "./breathing-pacer"
+import { useBreathHaptics } from "@/lib/use-breath-haptics"
 
 function formatTime(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
@@ -43,6 +45,7 @@ export function GuidedSession({ practice, guide, minutes, onEnd, onCancel }: {
   const shortCue = VISUAL_STEP_CUES[practice.id]?.[step] ?? QUIET_CUES[practice.id]
   const showGuidance = Boolean(shortCue || guide.example || guide.mode === "paced")
   const hasNext = guide.mode === "cards" && step < guide.steps.length - 1
+  useBreathHaptics(cue ? `${Math.floor(activeMs / 1000 / cycleSeconds)}:${cue.index}` : null, cue?.phase.title, running)
 
   useEffect(() => { heading.current?.focus() }, [manualStep])
   useEffect(() => {
@@ -94,6 +97,7 @@ export function GuidedSession({ practice, guide, minutes, onEnd, onCancel }: {
           <p className="text-xs">Starts a new round with an inhale on the left.</p>
         </details>}
         {cue && <div className="my-8 rounded-3xl bg-secondary p-6 text-center">
+          <BreathingPacer cue={cue} />
           {guide.maxCycles && <p className="mb-4 text-sm">Round {Math.floor(activeMs / 1000 / cycleSeconds) + 1} of {guide.maxCycles}</p>}
           <span className="text-6xl font-medium tabular-nums" aria-label={`${cue.remaining} seconds in this phase`}>{cue.remaining}</span>
           <div className="mt-5 flex justify-center gap-3" aria-hidden="true">{Array.from({ length: cue.phase.seconds }, (_, i) => <span key={i} className={`h-3 w-3 rounded-full ${i < cue.phase.seconds - cue.remaining + 1 ? "bg-primary" : "bg-border"}`} />)}</div>
