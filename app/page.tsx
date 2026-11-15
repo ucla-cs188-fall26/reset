@@ -159,7 +159,7 @@ export default function Page() {
   if (!hydrated) {
     return (
       <div className="min-h-screen bg-background" role="status">
-        <span className="sr-only">Loading Practice</span>
+        <span className="sr-only">Loading RESET</span>
       </div>
     )
   }

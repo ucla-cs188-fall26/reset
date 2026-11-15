@@ -44,7 +44,7 @@ export function AudioSession({ onEnd, onCancel }: { onEnd: (seconds: number) => 
     // Begin was an intentional user action. If autoplay is blocked, Play remains available.
     void player.play().catch(() => { if (!disposed) setPlaying(false) })
     if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: recording.title, artist: "Practice · AI narration" })
+      navigator.mediaSession.metadata = new MediaMetadata({ title: recording.title, artist: "RESET · AI narration" })
       navigator.mediaSession.setActionHandler("play", () => { void player.play().catch(() => setPlaying(false)) })
       navigator.mediaSession.setActionHandler("pause", () => player.pause())
     }

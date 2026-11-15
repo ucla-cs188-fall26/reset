@@ -5,28 +5,40 @@ export default function PrivacyPage() {
     <LegalPage
       eyebrow="Privacy"
       title="Your check-ins stay on your device."
-      intro="Practice is designed to work without an account, advertising profile, or cloud database."
+      intro="RESET works without an account, and nothing you enter in it leaves your phone."
     >
       <section>
-        <h2 className="text-xl font-semibold">What is stored</h2>
+        <h2 className="text-xl font-semibold">What RESET keeps, on your device only</h2>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li>Anything you choose under “Something to hold in mind?”, such as considerations to avoid and whether to include prayer practices.</li>
+          <li>The most recent completion of up to 20 practices: which practice, how long, and when.</li>
+          <li>The ratings you give after a practice, and which practices you have opened.</li>
+        </ul>
         <p className="mt-3">
-          The app stores optional preferences, the latest completion for up to 20 distinct practices, and outcome
-          ratings on your device. Ratings help tailor future suggestions.
+          RESET uses this information for one purpose: choosing which practices to suggest to you next. The feeling you
+          tap on the first screen is used for that moment’s suggestions and is not saved.
         </p>
       </section>
       <section>
-        <h2 className="text-xl font-semibold">What is not stored</h2>
+        <h2 className="text-xl font-semibold">What RESET does not do</h2>
         <p className="mt-3">
-          The app does not offer a private journal or post-session note field. The MVP does not create an account,
-          upload wellness information, sell personal data, or use third-party advertising.
+          RESET has no accounts, servers, analytics, advertising, or tracking. It does not send your information to us
+          or to anyone else, and it does not read data from Apple Health or other apps. Links to outside services, such
+          as a crisis line, open separately and share nothing from RESET.
         </p>
       </section>
       <section>
-        <h2 className="text-xl font-semibold">Your choices</h2>
+        <h2 className="text-xl font-semibold">Removing your data</h2>
         <p className="mt-3">
-          Uninstalling the app clears its on-device data. A future release may add an in-app reset control before
-          public launch. If cloud features are introduced later, this policy and the Play data-safety disclosure must
-          be updated before those features are enabled.
+          Deleting the app removes everything it has stored. As with any app, a backup of your phone may include this
+          information until that backup is deleted.
+        </p>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">Changes</h2>
+        <p className="mt-3">
+          If a future version ever needs to send information off your device, this policy will be updated before that
+          version is released, and the change will be described in the app.
         </p>
       </section>
     </LegalPage>

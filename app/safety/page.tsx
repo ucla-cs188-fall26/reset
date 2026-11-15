@@ -10,7 +10,7 @@ export default function SafetyPage() {
       <section>
         <h2 className="text-xl font-semibold">If you need urgent help</h2>
         <p className="mt-3">
-          Practice is not a crisis service. If you may harm yourself or someone else, call your local emergency
+          RESET is not a crisis service. If you may harm yourself or someone else, call your local emergency
           number now. In the United States and Canada, call or text{" "}
           <a className="font-medium text-primary underline underline-offset-4" href="tel:988">988</a>. Elsewhere,
           use{" "}
