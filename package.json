@@ -15,7 +15,9 @@
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "android:build": "npm run android:sync && cd android && JAVA_HOME=\"${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}\" ./gradlew lintDebug testDebugUnitTest assembleDebug",
-    "eval": "vitest run --config vitest.config.ts --dir eval --exclude \"\" && cat eval/report.txt"
+    "eval": "vitest run --config vitest.config.ts --dir eval --exclude \"\" && cat eval/report.txt",
+    "ios:sync": "npm run build && cap sync ios",
+    "ios:open": "cap open ios"
   },
   "engines": {
     "node": ">=22"
@@ -24,6 +26,7 @@
     "@capacitor/android": "^8.4.1",
     "@capacitor/app": "^8.1.0",
     "@capacitor/core": "^8.4.1",
+    "@capacitor/ios": "^8.4.1",
     "@capacitor/preferences": "^8.0.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
