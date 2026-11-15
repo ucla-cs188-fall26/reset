@@ -155,3 +155,45 @@ test("library searches by need while keeping parked guides hidden", async ({ pag
     await expect(page.getByRole("listitem")).toHaveCount(0)
   }
 })
+
+
+test("remembers preferences and ratings after closing and reopening a tab", async ({ page, context }) => {
+  await page.getByRole("button", { name: "Something to hold in mind?" }).click()
+  const sheet = page.getByRole("dialog", { name: "Things to hold in mind" })
+  await sheet.getByRole("checkbox", { name: "Panic or air hunger" }).click()
+  await sheet.getByRole("button", { name: "Done" }).click()
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
+  await page.getByRole("listitem").first().getByRole("button").click()
+  await page.getByRole("button", { name: "Begin", exact: true }).click()
+  await page.getByRole("button", { name: "Finish practice" }).click()
+  await page.getByRole("button", { name: "Better", exact: true }).click()
+  await page.getByRole("button", { name: "Done", exact: true }).click()
+  await expect.poll(() => page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem("practice.app-state") ?? "{}")
+    return state.recents?.[0]?.rating
+  })).toBe(2)
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("practice.app-state")!))
+  await page.close()
+  const reopened = await context.newPage()
+  await reopened.goto("/")
+  await expect(reopened.getByRole("region", { name: "Recent practices" })).toBeVisible()
+  const restored = await reopened.evaluate(() => JSON.parse(localStorage.getItem("practice.app-state")!))
+  expect(restored.recents).toEqual(saved.recents)
+  expect(restored.profile.outcomes).toEqual(saved.profile.outcomes)
+  expect(restored.profile.considerations).toEqual(saved.profile.considerations)
+  await reopened.getByRole("button", { name: "Update what we hold in mind" }).click()
+  await expect(reopened.getByRole("checkbox", { name: "Panic or air hunger" })).toBeChecked()
+})
+
+test("runs a guided practice after losing the connection", async ({ page, context }) => {
+  await expect(page.getByRole("heading", { name: "How are you right now?" })).toBeVisible()
+  await context.setOffline(true)
+  await page.getByRole("button", { name: "Anxiety", exact: true }).click()
+  await page.getByRole("listitem").first().getByRole("button").click()
+  await page.getByRole("button", { name: "Begin", exact: true }).click()
+  await expect(page.locator('[role="timer"]')).toBeVisible()
+  await page.getByRole("button", { name: "Finish practice" }).click()
+  await page.getByRole("button", { name: "Better", exact: true }).click()
+  await page.getByRole("button", { name: "Done", exact: true }).click()
+  await expect(page.getByRole("region", { name: "Recent practices" })).toBeVisible()
+})
