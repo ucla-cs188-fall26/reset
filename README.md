@@ -29,6 +29,14 @@ npm run build
 npm start          # serves ./out on http://localhost:3000
 ```
 
+## Mobile behavior
+
+Safety preferences, recent practices, and ratings are saved on the device and restored on launch. The current flow has no onboarding gate. Android packages the static app and its assets, so core practices work without a network connection. A browser tab can continue a loaded session offline, but reopening the website offline is not supported.
+
+The layout respects safe-area insets on all four sides. Buttons suppress accidental text selection; reading text remains selectable and pinch zoom remains available.
+
+For device acceptance testing, sync and install the Android build, enable airplane mode before launching, complete and rate a practice, then force-close and reopen. Confirm the recent practice and safety preferences remain. Check portrait and landscape layouts with a display cutout and larger system text.
+
 ## Tests and checks
 
 ```bash
