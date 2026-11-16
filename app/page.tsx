@@ -158,14 +158,14 @@ export default function Page() {
 
   if (!hydrated) {
     return (
-      <div className="min-h-screen bg-background" role="status">
+      <div className="app-screen bg-background" role="status">
         <span className="sr-only">Loading RESET</span>
       </div>
     )
   }
 
   return (
-    <div className="relative flex min-h-screen justify-center bg-[oklch(0.955_0.012_90)] sm:py-8">
+    <div className="relative flex app-screen justify-center bg-[oklch(0.955_0.012_90)] sm:py-8">
       {/* Ambient warmth behind the frame */}
       <div className="pointer-events-none fixed inset-0 hidden sm:block" aria-hidden="true">
         <div className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-sage-soft opacity-40 blur-3xl" />
@@ -181,7 +181,7 @@ export default function Page() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="flex min-h-screen flex-col sm:min-h-[860px]"
+            className="flex app-screen flex-col sm:min-h-[860px]"
           >
             {screen === "now" && (
               <NowScreen
