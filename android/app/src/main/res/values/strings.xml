@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Practice</string>
+    <string name="title_activity_main">Practice</string>
+    <string name="package_name">com.example.practice</string>
+    <string name="custom_url_scheme">com.example.practice</string>
+</resources>

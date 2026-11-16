@@ -1,0 +1,28 @@
+# v0 sandbox internal files
+__v0_runtime_loader.js
+__v0_devtools.tsx
+__v0_jsx-dev-runtime.ts
+.snowflake/
+.v0-trash/
+.vercel/
+
+# Local agent instructions — personal, never committed
+CLAUDE.md
+
+# Environment variables
+.env*.local
+
+# Common ignores
+.audio-build/
+__pycache__/
+node_modules
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.DS_Storeeval/report.txt
+
+# Stray session/sqlite files
+:memory:*

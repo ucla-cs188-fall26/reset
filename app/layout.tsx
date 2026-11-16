@@ -1,10 +1,11 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+const productionCsp =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 export const metadata: Metadata = {
   title: 'Practice — Find the right practice for this moment',
@@ -33,8 +34,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light',
   themeColor: '#f7f5ef',
-  maximumScale: 1,
-  userScalable: false,
 }
 
 export default function RootLayout({
@@ -44,9 +43,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`light bg-background ${geistSans.variable} ${geistMono.variable}`}>
+      {process.env.NODE_ENV === 'production' && (
+        <head>
+          <meta httpEquiv="Content-Security-Policy" content={productionCsp} />
+        </head>
+      )}
       <body className="font-sans antialiased">
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )

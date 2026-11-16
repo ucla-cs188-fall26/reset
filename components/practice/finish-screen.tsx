@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
+import { motion } from "motion/react"
 import { Check } from "lucide-react"
 import { PrimaryButton } from "./ui-kit"
 
@@ -14,13 +14,15 @@ const FEELINGS = [
 
 export function FinishScreen({
   practiceName,
+  closingNote,
   onDone,
 }: {
   practiceName: string
-  onDone: () => void
+  closingNote?: string
+  /** Reports the outcome rating (0-3) so the recommender can learn from it. */
+  onDone: (rating: number | null) => void
 }) {
   const [selected, setSelected] = useState<string | null>(null)
-  const [note, setNote] = useState("")
 
   return (
     <div className="flex min-h-full flex-col px-6 pb-10 pt-16">
@@ -52,7 +54,7 @@ export function FinishScreen({
             You showed up.
           </h1>
           <p className="mx-auto mt-3 max-w-xs text-pretty text-base leading-relaxed text-muted-foreground">
-            That&apos;s the whole practice. Nicely done with {practiceName}.
+            {closingNote ?? `Nicely done with ${practiceName}.`}
           </p>
         </motion.div>
       </div>
@@ -104,25 +106,14 @@ export function FinishScreen({
           })}
         </div>
 
-        <AnimatePresence>
-          {selected && (
-            <motion.textarea
-              initial={{ opacity: 0, height: 0, marginTop: 0 }}
-              animate={{ opacity: 1, height: "auto", marginTop: 16 }}
-              exit={{ opacity: 0, height: 0, marginTop: 0 }}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="A note to yourself (optional)"
-              rows={3}
-              className="w-full resize-none overflow-hidden rounded-3xl border border-border bg-card p-5 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/70 focus:border-primary/50 focus:outline-none"
-            />
-          )}
-        </AnimatePresence>
+
       </motion.div>
 
       <div className="pt-6">
-        <PrimaryButton onClick={onDone} disabled={!selected}>
-          Done
+        <PrimaryButton
+          onClick={() => onDone(FEELINGS.find((f) => f.value === selected)?.level ?? null)}
+        >
+          {selected ? "Done" : "Skip reflection"}
         </PrimaryButton>
       </div>
     </div>
