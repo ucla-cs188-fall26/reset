@@ -5,6 +5,7 @@ import { ArrowLeft, Search } from "lucide-react"
 import { FEELING_OPTIONS, GOAL_OPTIONS, PRACTICES } from "@/lib/practice-data"
 import { isPracticeAvailable } from "@/lib/practice-availability"
 import { isEligible, type Profile } from "@/lib/recommend"
+import { unavailableReason } from "@/lib/favorites"
 import { PracticeIcon } from "./practice-icon"
 import { accentBg } from "./ui-kit"
 
@@ -38,7 +39,7 @@ export function PracticeLibrary({ profile, onOpen, onBack }: {
           <button disabled={!available} onClick={() => onOpen(p.id)} className="flex w-full items-center gap-3 py-4 text-left disabled:opacity-60">
             <span className={`rounded-2xl p-3 ${accentBg[p.accent]}`}><PracticeIcon name={p.icon} className="h-5 w-5" /></span>
             <span><span className="block font-medium">{p.name}</span><span className="mt-1 block text-xs text-muted-foreground">{p.durations[0]} min · {p.categoryLabel}</span>
-              {!available && <span className="mt-1 block text-xs">{p.religiousOnly && !profile.religiousOptIn ? "Enable spiritual practices in your preferences" : "Excluded by your preferences or past feedback"}</span>}
+              {!available && <span className="mt-1 block text-xs">{unavailableReason(p, profile)}</span>}
             </span>
           </button>
         </li>

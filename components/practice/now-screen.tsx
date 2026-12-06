@@ -5,8 +5,9 @@ import { AnimatePresence, motion } from "motion/react"
 import { PracticeIcon } from "./practice-icon"
 import { SafetySheet } from "./safety-sheet"
 import { accentBg } from "./ui-kit"
-import { FEELING_OPTIONS, type Feeling, type RecentEntry } from "@/lib/practice-data"
+import { FEELING_OPTIONS, type Accent, type Feeling, type IconName, type RecentEntry } from "@/lib/practice-data"
 import type { Profile } from "@/lib/recommend"
+import { unavailableReason, type FavoriteEntry } from "@/lib/favorites"
 
 function greeting(hour: number): string {
   if (hour < 12) return "Good morning"
@@ -14,9 +15,47 @@ function greeting(hour: number): string {
   return "Good evening"
 }
 
+/** One-tap shortcut back into a practice, shared by Favorites and Recently. */
+function PracticeShortcut({
+  name,
+  icon,
+  accent,
+  detail,
+  note,
+  disabled = false,
+  onOpen,
+}: {
+  name: string
+  icon: IconName
+  accent: Accent
+  detail: string
+  note?: string
+  disabled?: boolean
+  onOpen: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      disabled={disabled}
+      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-colors hover:border-primary/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border"
+    >
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${accentBg[accent]}`}>
+        <PracticeIcon name={icon} className="h-4 w-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-foreground">{name}</span>
+        <span className="block text-xs text-muted-foreground">{detail}</span>
+        {note && <span className="mt-0.5 block text-xs text-foreground">{note}</span>}
+      </span>
+    </button>
+  )
+}
+
 export function NowScreen({
   profile,
   recents,
+  favorites = [],
   onChooseFeeling,
   onProfileChange,
   onOpenRecent,
@@ -25,8 +64,11 @@ export function NowScreen({
 }: {
   profile: Profile
   recents: RecentEntry[]
+  /** Every starred practice, including ones current settings exclude. */
+  favorites?: (FavoriteEntry & { duration: number })[]
   onChooseFeeling: (feeling: Feeling) => void
   onProfileChange: (next: Profile) => void
+  /** Opens a practice from Favorites or Recently. */
   onOpenRecent: (practiceId: string) => void
   onBrowse?: () => void
   now?: Date
@@ -96,31 +138,40 @@ export function NowScreen({
         {hasSafetyInfo ? "Update what we hold in mind" : "Something to hold in mind?"}
       </button>
 
+      {favorites.length > 0 && (
+        <section className="mt-10" aria-label="Favorite practices">
+          <h2 className="mb-3 text-sm font-medium text-muted-foreground">Favorites</h2>
+          <ul className="flex flex-col gap-2">
+            {favorites.map(({ practice, available, duration }) => (
+              <li key={practice.id}>
+                <PracticeShortcut
+                  name={practice.name}
+                  icon={practice.icon}
+                  accent={practice.accent}
+                  detail={`${duration} min · ${practice.categoryLabel}`}
+                  note={available ? undefined : unavailableReason(practice, profile)}
+                  disabled={!available}
+                  onOpen={() => onOpenRecent(practice.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {recents.length > 0 && (
-        <section className="mt-10" aria-label="Recent practices">
+        <section className={favorites.length > 0 ? "mt-8" : "mt-10"} aria-label="Recent practices">
           <h2 className="mb-3 text-sm font-medium text-muted-foreground">Recently</h2>
           <ul className="flex flex-col gap-2">
             {recents.slice(0, 3).map((entry) => (
               <li key={entry.id}>
-                <button
-                  type="button"
-                  onClick={() => onOpenRecent(entry.practiceId)}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-colors hover:border-primary/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${accentBg[entry.accent]}`}
-                  >
-                    <PracticeIcon name={entry.icon} className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-foreground">
-                      {entry.name}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {entry.duration} min · {entry.categoryLabel}
-                    </span>
-                  </span>
-                </button>
+                <PracticeShortcut
+                  name={entry.name}
+                  icon={entry.icon}
+                  accent={entry.accent}
+                  detail={`${entry.duration} min · ${entry.categoryLabel}`}
+                  onOpen={() => onOpenRecent(entry.practiceId)}
+                />
               </li>
             ))}
           </ul>

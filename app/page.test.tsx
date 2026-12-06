@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import Page from "./page"
@@ -18,7 +18,7 @@ vi.mock("@/lib/persistence", async () => {
 describe("entry flow", () => {
   beforeEach(() => {
     vi.mocked(saveAppState).mockResolvedValue()
-    vi.mocked(loadAppState).mockResolvedValue({ profile: createProfile(), recents: [] })
+    vi.mocked(loadAppState).mockResolvedValue({ profile: createProfile(), recents: [], favorites: [] })
   })
 
   it("opens directly on the question, with no onboarding gate", async () => {
@@ -93,10 +93,32 @@ it("does not reopen a recent practice excluded by current preferences", async ()
     recents: [{ id: "old-box", practiceId: practice.id, name: practice.name,
       categoryLabel: practice.categoryLabel, icon: practice.icon, accent: practice.accent,
       duration: 5, completedAt: new Date().toISOString() }],
+    favorites: [],
   })
   render(<Page />)
   await screen.findByRole("heading", { name: /how are you right now/i })
   expect(screen.queryByRole("button", { name: /Box Breathing/ })).not.toBeInTheDocument()
+})
+
+it("shows an excluded favorite as unavailable and does not open it", async () => {
+  const user = userEvent.setup()
+  vi.mocked(loadAppState).mockResolvedValue({
+    profile: createProfile({ considerations: ["panic"] }),
+    recents: [],
+    favorites: ["box-breathing", "cyclic-sighing"],
+  })
+  render(<Page />)
+  const favorites = await screen.findByRole("region", { name: "Favorite practices" })
+
+  const excluded = within(favorites).getByRole("button", { name: /Box Breathing/ })
+  expect(excluded).toBeDisabled()
+  expect(excluded).toHaveTextContent("Excluded by your preferences or past feedback")
+  await user.click(excluded)
+  expect(screen.getByRole("heading", { name: /how are you right now/i })).toBeInTheDocument()
+
+  await user.click(within(favorites).getByRole("button", { name: /Cyclic Sighing/ }))
+  expect(await screen.findByRole("heading", { name: "Cyclic Sighing" })).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeInTheDocument()
 })
 
 

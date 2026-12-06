@@ -4,7 +4,7 @@ import { PRACTICES, type Category, type RecentEntry } from "./practice-data"
 import { affinityFrom, createProfile, typicalLengthFrom, type Profile } from "./recommend"
 
 export const APP_STATE_KEY = "practice.app-state"
-export const APP_STATE_VERSION = 2
+export const APP_STATE_VERSION = 3
 
 const MAX_RECENTS = 20
 const CATEGORIES = new Set<string>([
@@ -30,6 +30,8 @@ let writeQueue: Promise<void> = Promise.resolve()
 export interface PersistedAppState {
   profile: Profile
   recents: RecentEntry[]
+  /** Practice ids the person starred, newest first. */
+  favorites: string[]
 }
 
 export interface KeyValueStorage {
@@ -69,6 +71,13 @@ function isRecent(value: unknown): value is RecentEntry {
 function readRecents(value: unknown): RecentEntry[] {
   if (!Array.isArray(value)) return []
   return value.filter(isRecent).slice(0, MAX_RECENTS)
+}
+
+/** Unknown ids are dropped; eligibility is decided at display time, not here. */
+function readFavorites(value: unknown): string[] {
+  if (!isStringArray(value)) return []
+  const known = new Set(PRACTICES.map((p) => p.id))
+  return [...new Set(value)].filter((id) => known.has(id))
 }
 
 function categoryOf(practiceId: string): Category | undefined {
@@ -163,7 +172,7 @@ function readV2Profile(value: unknown): Profile | null {
 }
 
 function fallbackState(): PersistedAppState {
-  return { profile: createProfile(), recents: [] }
+  return { profile: createProfile(), recents: [], favorites: [] }
 }
 
 function defaultStorage(): KeyValueStorage {
@@ -190,13 +199,15 @@ export async function loadAppState(storage: KeyValueStorage = defaultStorage()):
     const recents = readRecents(payload.recents)
 
     if (payload.version === 1) {
-      return { profile: deriveLearned(migrateV1(payload), recents), recents }
+      return { profile: deriveLearned(migrateV1(payload), recents), recents, favorites: [] }
     }
 
-    if (payload.version === APP_STATE_VERSION) {
+    // v3 added favorites; the profile shape is unchanged since v2.
+    if (payload.version === 2 || payload.version === APP_STATE_VERSION) {
       const profile = readV2Profile(payload.profile)
       if (!profile) return fallbackState()
-      return { profile: deriveLearned(profile, recents), recents }
+      const favorites = payload.version === 2 ? [] : readFavorites(payload.favorites)
+      return { profile: deriveLearned(profile, recents), recents, favorites }
     }
 
     // Unknown version — start clean rather than guess at the shape.
@@ -218,6 +229,7 @@ export function saveAppState(
           version: APP_STATE_VERSION,
           profile: state.profile,
           recents: state.recents.slice(0, MAX_RECENTS),
+          favorites: state.favorites,
         }),
       })
     } catch {

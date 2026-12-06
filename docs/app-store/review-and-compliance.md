@@ -11,7 +11,7 @@ No sign-in is required. All content (33 practices, guidance text, visuals) is bu
 
 Native and on-device behavior:
 - Recommendations are computed on the device from the user's feeling, available time, safety preferences, and their own ratings of past practices. Ratings change future suggestions and retire practices the user repeatedly rates as unhelpful.
-- Preferences, recent practices, and ratings persist on the device.
+- Preferences, recent practices, favorites, and ratings persist on the device.
 - Guided sessions use timed pacing and visual guides rather than web pages.
 
 To try the core flow:

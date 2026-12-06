@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { motion } from "motion/react"
-import { ArrowLeft, ChevronDown } from "lucide-react"
+import { motion, useReducedMotion } from "motion/react"
+import { ArrowLeft, ChevronDown, Star } from "lucide-react"
 import { PracticeIcon } from "./practice-icon"
 import { Comic } from "./guidance-visual"
 import { QUICK_SETUP } from "@/lib/guidance-presentation"
@@ -10,6 +10,7 @@ import { GuidedSession } from "./guided-session"
 import { AudioSession } from "./audio-session"
 import nidraAudio from "@/content/yoga-nidra-audio.json"
 import { PRACTICE_GUIDANCE } from "@/lib/practice-guidance"
+import { motionTokens } from "@/lib/motion-tokens"
 import { PrimaryButton, GhostButton, accentBg, accentTint } from "./ui-kit"
 import type { Practice } from "@/lib/practice-data"
 import {
@@ -39,6 +40,34 @@ function Disclosure({ title, children }: { title: string; children: React.ReactN
       </summary>
       <div className="pb-5">{children}</div>
     </details>
+  )
+}
+
+function FavoriteToggle({ favorite, onToggle }: { favorite: boolean; onToggle: () => void }) {
+  const reduce = useReducedMotion()
+  return (
+    <motion.button
+      type="button"
+      onClick={onToggle}
+      aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+      whileTap={reduce ? undefined : { scale: 0.9 }}
+      className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      {/* Keyed on state so the star settles in once each time it is set. */}
+      <motion.span
+        key={String(favorite)}
+        initial={reduce || !favorite ? false : { scale: 0.6 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: motionTokens.duration.normal, ease: motionTokens.easing.smooth }}
+        className="flex"
+      >
+        <Star
+          className={favorite ? "h-5 w-5 fill-primary text-primary" : "h-5 w-5"}
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+      </motion.span>
+    </motion.button>
   )
 }
 
@@ -153,14 +182,18 @@ export function PracticeDetail({
   practice,
   duration,
   inSession,
+  favorite = false,
   onSessionChange,
+  onToggleFavorite,
   onBack,
   onFinish,
 }: {
   practice: Practice
   duration: number
   inSession: boolean
+  favorite?: boolean
   onSessionChange: (inSession: boolean) => void
+  onToggleFavorite?: () => void
   onBack: () => void
   onFinish: (durationUsed: number) => void
 }) {
@@ -189,7 +222,7 @@ export function PracticeDetail({
 
   return (
     <div className="flex min-h-full flex-col px-6 pb-12 pt-6">
-      <div className="flex items-center">
+      <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={onBack}
@@ -198,6 +231,7 @@ export function PracticeDetail({
         >
           <ArrowLeft className="h-5 w-5" strokeWidth={1.75} />
         </button>
+        {onToggleFavorite && <FavoriteToggle favorite={favorite} onToggle={onToggleFavorite} />}
       </div>
 
       <motion.div

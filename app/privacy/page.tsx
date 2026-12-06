@@ -13,10 +13,12 @@ export default function PrivacyPage() {
           <li>Anything you choose under “Something to hold in mind?”, such as considerations to avoid and whether to include prayer practices.</li>
           <li>The most recent completion of up to 20 practices: which practice, how long, and when.</li>
           <li>The ratings you give after a practice, and which practices you have opened.</li>
+          <li>The practices you mark as favorites.</li>
         </ul>
         <p className="mt-3">
-          RESET uses this information for one purpose: choosing which practices to suggest to you next. The feeling you
-          tap on the first screen is used for that moment’s suggestions and is not saved.
+          RESET uses this information to choose which practices to suggest to you next, and to show your favorites and
+          recent practices on the first screen. The feeling you tap on the first screen is used for that moment’s
+          suggestions and is not saved.
         </p>
       </section>
       <section>

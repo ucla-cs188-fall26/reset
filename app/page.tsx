@@ -26,6 +26,7 @@ import {
   type Profile,
 } from "@/lib/recommend"
 import { deriveLearned, loadAppState, saveAppState } from "@/lib/persistence"
+import { favoriteEntries, toggleFavorite } from "@/lib/favorites"
 import { backTarget, type Screen } from "@/lib/navigation"
 
 export default function Page() {
@@ -39,6 +40,7 @@ export default function Page() {
   const [detailOrigin, setDetailOrigin] = useState<Screen>("results")
   const [detailInSession, setDetailInSession] = useState(false)
   const [recents, setRecents] = useState<RecentEntry[]>([])
+  const [favorites, setFavorites] = useState<string[]>([])
   const screenRef = useRef(screen)
   const detailOriginRef = useRef(detailOrigin)
   const detailInSessionRef = useRef(detailInSession)
@@ -52,6 +54,8 @@ export default function Page() {
   )
 
   const timeBudget = timeBudgetFor(answers, effectiveProfile)
+  /** Duration used when a practice is opened directly rather than recommended. */
+  const directDuration = (practice: Practice) => fittingDuration(practice, Math.max(timeBudget, practice.durations[0]))
 
   useEffect(() => { window.scrollTo(0, 0) }, [screen])
 
@@ -62,6 +66,7 @@ export default function Page() {
       if (!alive) return
       setProfile(state.profile)
       setRecents(state.recents)
+      setFavorites(state.favorites)
       setHydrated(true)
     })
 
@@ -72,8 +77,8 @@ export default function Page() {
 
   useEffect(() => {
     if (!hydrated) return
-    void saveAppState({ profile, recents })
-  }, [hydrated, profile, recents])
+    void saveAppState({ profile, recents, favorites })
+  }, [hydrated, profile, recents, favorites])
 
   useEffect(() => {
     screenRef.current = screen
@@ -190,12 +195,13 @@ export default function Page() {
                   const practice = PRACTICES.find(p => p.id === entry.practiceId)
                   return practice && isEligible(practice, effectiveProfile, Infinity)
                 })}
+                favorites={favoriteEntries(favorites, effectiveProfile).map(entry => ({ ...entry, duration: directDuration(entry.practice) }))}
                 onChooseFeeling={chooseFeeling}
                 onBrowse={() => setScreen("library")}
                 onProfileChange={setProfile}
                 onOpenRecent={(id) => {
                   const practice = PRACTICES.find((p) => p.id === id)
-                  const duration = practice ? fittingDuration(practice, Math.max(timeBudget, practice.durations[0])) : 5
+                  const duration = practice ? directDuration(practice) : 5
                   openPractice(id, duration, "now")
                 }}
               />
@@ -226,7 +232,7 @@ export default function Page() {
 
             {screen === "library" && <PracticeLibrary profile={effectiveProfile} onBack={() => setScreen("now")} onOpen={id => {
               const practice = PRACTICES.find(p => p.id === id)
-              if (practice) openPractice(id, fittingDuration(practice, Math.max(timeBudget, practice.durations[0])), "library")
+              if (practice) openPractice(id, directDuration(practice), "library")
             }} />}
 
             {screen === "detail" && active && (
@@ -234,7 +240,9 @@ export default function Page() {
                 practice={active.practice}
                 duration={active.duration}
                 inSession={detailInSession}
+                favorite={favorites.includes(active.practice.id)}
                 onSessionChange={setDetailInSession}
+                onToggleFavorite={() => setFavorites(prev => toggleFavorite(prev, active.practice.id))}
                 onBack={() => setScreen(detailOrigin)}
                 onFinish={handleFinish}
               />

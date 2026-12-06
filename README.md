@@ -32,7 +32,7 @@ npm start          # serves ./out on http://localhost:3000
 
 ## Mobile behavior
 
-Safety preferences, recent practices, and ratings are saved on the device and restored on launch. The current flow has no onboarding gate. Android packages the static app and its assets, so core practices work without a network connection. A browser tab can continue a loaded session offline, but reopening the website offline is not supported.
+Safety preferences, recent practices, favorites, and ratings are saved on the device and restored on launch. The current flow has no onboarding gate. Android packages the static app and its assets, so core practices work without a network connection. A browser tab can continue a loaded session offline, but reopening the website offline is not supported.
 
 The layout respects safe-area insets on all four sides. Buttons suppress accidental text selection; reading text remains selectable and pinch zoom remains available.
 
@@ -58,7 +58,7 @@ The first time you run end-to-end tests, install the browser with `npx playwrigh
 5. **Finish screen.** Answer "How did that feel?" with Much worse, No change, Better, or Much better, then tap **Done**. "Skip reflection" records the completion without a rating.
 6. **Repeat.** Back on the Now screen the practice appears under "Recently". Choose the same feeling again. A practice done in the last 24 hours ranks lower, a practice you rated well shows "You found this helpful before.", and a practice rated "Much worse" twice in a row stops appearing.
 
-"Browse all practices" on the Now screen opens the searchable library of every available practice.
+"Browse all practices" on the Now screen opens the searchable library of every available practice. The star on a practice's detail screen adds it to "Favorites" on the Now screen; a favorite that safety settings or ratings later exclude stays listed but greyed out and cannot be started.
 
 To reset the app to a first-run state in the browser, clear the site's local storage (key `practice.app-state`).
 
@@ -91,6 +91,7 @@ Store signing, the permanent application ID, final launcher artwork, and store l
 - `components/practice/` – screens: Now, Results, Library, Detail, guided session, Finish, Safety sheet
 - `lib/practice-data.ts` – practice catalog (39 authored, 6 currently parked and hidden)
 - `lib/recommend.ts` – recommendation engine: hard eligibility gates, then weighted fit, recency decay, category diversity, and one discovery slot
+- `lib/favorites.ts` – favorite toggling and the eligibility check that keeps excluded favorites from starting
 - `lib/persistence.ts` – versioned on-device state (Capacitor Preferences on Android, localStorage on web)
 - `docs/specs/` – design specs and decision records
 
