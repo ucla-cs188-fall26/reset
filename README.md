@@ -30,6 +30,12 @@ npm run test:e2e     # Playwright end-to-end tests (builds and serves the app it
 
 The first time you run end-to-end tests, install the browser with `npx playwright install chromium`. If port 3000 is busy, use `PLAYWRIGHT_PORT=3123 npm run test:e2e`. `npm run typecheck` and `npm run lint` run TypeScript and ESLint.
 
+## Project website
+
+https://ucla-cs188-fall26.github.io/reset/
+
+The CS 188 project site is a single static page served by GitHub Pages from the `/docs` folder on `main`: `docs/index.html`, with its stylesheet and images in `docs/site/`. It reuses screenshots from `docs/screenshots/` and `docs/app-store/screenshots/`. It needs no build step: open `docs/index.html` in a browser to preview it. To publish, set the repository's Pages source to "Deploy from a branch", `main`, `/docs` (Settings → Pages). `docs/.nojekyll` tells Pages to serve the folder as-is.
+
 ## Core usage scenarios
 
 Our persona is **Jake**, a stressed college freshman who has a few minutes between classes and no patience for setup.

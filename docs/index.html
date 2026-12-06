@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RESET · CS 188 Final Project</title>
+  <meta name="description" content="RESET: one small step when you're stressed. A CS 188 HCI final project at UCLA, Fall 2026.">
+  <meta name="theme-color" content="#faf8f3">
+  <link rel="icon" href="site/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="site/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav" aria-label="Sections">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="site/logo.svg" alt="" width="26" height="26">RESET</a>
+      <ul>
+        <li><a class="link" href="#problem">Problem</a></li>
+        <li><a class="link" href="#research">Research</a></li>
+        <li><a class="link" href="#sketches">Sketches</a></li>
+        <li><a class="link" href="#prototypes">Prototypes</a></li>
+        <li><a class="link" href="#goals">Goals</a></li>
+        <li><a class="link" href="#demo">Demo</a></li>
+        <li><a class="link" href="#findings">Findings</a></li>
+        <li><a class="link" href="#more">More</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main">
+
+    <!-- 1. Hero -->
+    <header class="hero" id="top">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">CS 188 · Final project</p>
+          <h1>RESET: <span>one small step</span> when you're stressed.</h1>
+          <p class="lede">Tap how you feel, get up to three short practices that fit, and RESET learns from how each one actually worked for you. No account, and everything stays on your phone.</p>
+          <p class="team"><strong>Team:</strong> Sahil Puranik, Arya Somasundaram, Abhiram Godavarthy</p>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/ucla-cs188-fall26/reset">View the repo</a>
+            <a class="btn ghost" href="https://github.com/ucla-cs188-fall26/reset#readme">Read the README</a>
+          </div>
+        </div>
+        <div class="phone">
+          <img src="screenshots/now-after.png" width="1082" height="2995"
+               alt="RESET's Now screen asking 'How are you right now?' with eight feeling buttons, a Favorites list, and recent practices.">
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Problem -->
+    <section id="problem">
+      <div class="wrap">
+        <p class="eyebrow">Problem statement</p>
+        <h2>Knowing what helps isn't the hard part. Starting is.</h2>
+        <blockquote class="statement">
+          People who already want to manage stress or sleep know what helps but stall on starting in a depleted moment.
+          Apps increasingly recommend practices, but those recommendations sit behind accounts, subscriptions and
+          engagement loops, rarely respect what a person can't safely do, and rarely learn whether a practice actually helped.
+        </blockquote>
+
+        <h3 class="sub">How it evolved</h3>
+        <div class="shift">
+          <div class="card tint-lavender">
+            <span class="pill lavender">Where we started</span>
+            <p>People <strong>freeze when choosing</strong> a practice. Too many options, not sure which one is right.</p>
+          </div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="card tint-sage">
+            <span class="pill">What interviews showed</span>
+            <p>People <strong>already know what helps</strong>. They stall on <strong>starting</strong> because they're short on time and energy.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. User research -->
+    <section id="research">
+      <div class="wrap">
+        <p class="eyebrow">User research</p>
+        <h2>Who we talked to, and what we heard</h2>
+
+        <h3 class="sub">Methods</h3>
+        <div class="grid cols-3">
+          <div class="card">
+            <span class="pill">5 interviews</span>
+            <h3 style="margin-top:10px">Semi-structured + think-aloud</h3>
+            <p class="meta">About 30 min each, centered on a recent stressful episode, each followed by a think-aloud with our prototype.</p>
+          </div>
+          <div class="card">
+            <span class="pill blue">1 expert</span>
+            <h3 style="margin-top:10px">Diana Winston</h3>
+            <p class="meta">Director of UCLA Mindful.</p>
+          </div>
+          <div class="card">
+            <span class="pill lavender">Community partner</span>
+            <h3 style="margin-top:10px">Active Minds at UCLA</h3>
+            <p class="meta">Feedback session on Dec 5 with 3 members. They'll recruit student testers in winter quarter.</p>
+          </div>
+        </div>
+
+        <h3 class="sub">Participants</h3>
+        <div class="grid cols-4">
+          <div class="card"><span class="pill sand">P1</span><p>Working parent and CPA, daily yoga practitioner</p></div>
+          <div class="card"><span class="pill sand">P2</span><p>UCSD AI student under midterm stress</p></div>
+          <div class="card"><span class="pill sand">P3</span><p>Parent managing chronic health conditions</p></div>
+          <div class="card"><span class="pill sand">P4</span><p>Parent who copes through distraction</p></div>
+          <div class="card"><span class="pill sand">P5</span><p>Working parent in IT with a daily yoga/pranayama practice</p></div>
+        </div>
+
+        <h3 class="sub">In their words</h3>
+        <div class="grid cols-3">
+          <figure class="card quote tint-blue"><p>I can't do this. I have to study for my midterm.</p><figcaption>P2</figcaption></figure>
+          <figure class="card quote tint-sand"><p>The first one is lack of energy.</p><figcaption>P3</figcaption></figure>
+          <figure class="card quote tint-lavender"><p>It depends on my mood and the weather out there.</p><figcaption>P5</figcaption></figure>
+          <figure class="card quote tint-sage"><p>When I do the priorities, that kind of gives me a clarity of things in my mind.</p><figcaption>P1</figcaption></figure>
+          <figure class="card quote"><p>[The best technique] is the one they're going to do.</p><figcaption>Diana Winston, UCLA Mindful</figcaption></figure>
+        </div>
+
+        <h3 class="sub">Persona</h3>
+        <div class="card persona">
+          <div class="avatar" aria-hidden="true">J</div>
+          <div>
+            <h3>Jake, 18 · Freshman AI major</h3>
+            <p class="meta">Knows deep breaths help, but "doesn't have time" before exams. He needs something he can start in seconds, not a routine to plan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Sketches and storyboards -->
+    <section id="sketches">
+      <div class="wrap">
+        <p class="eyebrow">Sketches and storyboards</p>
+        <h2>From crit poster to storyboard</h2>
+        <div class="gallery" style="margin-top:28px">
+          <div class="ph wide span-2">[PHOTO: crit poster]<small>docs/site/crit-poster.jpg</small></div>
+          <div class="ph tall">[PHOTO: persona sketch]<small>docs/site/persona-sketch.jpg</small></div>
+          <div class="ph wide">[PHOTO: storyboard scene 1]<small>docs/site/storyboard-1.jpg</small></div>
+          <div class="ph wide">[PHOTO: storyboard scene 2]<small>docs/site/storyboard-2.jpg</small></div>
+          <div class="ph wide">[PHOTO: storyboard scene 3]<small>docs/site/storyboard-3.jpg</small></div>
+          <div class="ph wide">[PHOTO: storyboard scene 4]<small>docs/site/storyboard-4.jpg</small></div>
+          <div class="ph wide">[PHOTO: storyboard scene 5]<small>docs/site/storyboard-5.jpg</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Parallel prototypes -->
+    <section id="prototypes">
+      <div class="wrap">
+        <p class="eyebrow">Parallel prototypes</p>
+        <h2>Three ways to get from a feeling to a practice</h2>
+        <div class="grid cols-3" style="margin-top:28px">
+          <article class="card proto">
+            <div class="label"><span class="letter">A</span><h3>One suggestion</h3></div>
+            <div class="ph tall">[PHOTO: prototype A]<small>docs/site/prototype-a.jpg</small></div>
+            <p class="said">A single suggestion and a Begin button.<br><strong>What participants did/said:</strong> <span class="ph-text">[TBD]</span></p>
+          </article>
+          <article class="card proto">
+            <div class="label"><span class="letter">B</span><h3>Three cards</h3></div>
+            <div class="ph tall">[PHOTO: prototype B]<small>docs/site/prototype-b.jpg</small></div>
+            <p class="said">Three suggestions, refined with time and goal chips.<br><strong>What participants did/said:</strong> <span class="ph-text">[TBD]</span></p>
+          </article>
+          <article class="card proto">
+            <div class="label"><span class="letter">C</span><h3>Just start</h3></div>
+            <div class="ph tall">[PHOTO: prototype C]<small>docs/site/prototype-c.jpg</small></div>
+            <p class="said">Tapping a feeling launches a practice right away.<br><strong>What participants did/said:</strong> <span class="ph-text">[TBD]</span></p>
+          </article>
+        </div>
+        <div class="card chose">
+          <h3>What we chose and why</h3>
+          <p><span class="ph-text">[TBD after testing]</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Design goals vs. final system -->
+    <section id="goals">
+      <div class="wrap">
+        <p class="eyebrow">Design goals vs. final system</p>
+        <h2>What we set out to do, and how close we got</h2>
+
+        <table class="table">
+          <thead>
+            <tr><th scope="col">Goal</th><th scope="col">How RESET meets it</th><th scope="col">Where it falls short</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="goal-n">Goal 1</span>Make starting take almost no effort: one or two taps, practices of 3 minutes or less.</th>
+              <td class="met" data-label="How RESET meets it">
+                <ul>
+                  <li>One tap on a feeling goes straight to suggestions, with no onboarding or account.</li>
+                  <li>Up to three suggestions, sized to a default 5-minute budget.</li>
+                  <li>14 of 39 practices offer a 2-minute version via the time chip.</li>
+                  <li>Favorites and Recently reopen a practice in one tap.</li>
+                </ul>
+              </td>
+              <td class="short" data-label="Where it falls short">
+                <ul>
+                  <li>Starting is three taps (feeling, card, Begin), and still a choice among three.</li>
+                  <li>No practice is 3 minutes: the shortest option is 2 minutes, default suggestions run up to 5, and 12 practices start at 10 minutes.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="goal-n">Goal 2</span>Adapt by learning from what people do, not by prescribing.</th>
+              <td class="met" data-label="How RESET meets it">
+                <ul>
+                  <li>One-tap ratings after each practice feed a recency-weighted score, and "You found this helpful before." marks what worked.</li>
+                  <li>Recently done practices rank lower for 24 hours and somewhat lower for up to 3 days.</li>
+                  <li>A practice rated "Much worse" twice in a row is retired.</li>
+                  <li>An exploration slot (outside brief anxious/overwhelmed sessions) surfaces new kinds of practice.</li>
+                  <li>Safety exclusions are hard gates, and Favorites let people choose their own.</li>
+                </ul>
+              </td>
+              <td class="short" data-label="Where it falls short">
+                <ul>
+                  <li>We planned constraint satisfaction (Z3) plus a bandit, but shipped a hand-weighted ranker with hard eligibility gates.</li>
+                  <li>In a 512-scenario sweep for a new user, 11 of 39 practices are never recommended and only 10 ever reach the top spot. The exploration slot helps: across simulated users, 36 of 39 surface over 30 sessions, against 23 without it.</li>
+                  <li>Ratings capture how a practice felt, not necessarily whether it helped.</li>
+                  <li>Learning is per practice, not per feeling.</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">Numbers come from the current code: the catalog in <code>lib/practice-data.ts</code> (45 authored, 6 parked, 39 available) and <code>npm run eval</code> (512 cold-start scenarios; 300 synthetic users × 30 sessions).</p>
+
+        <h3 class="sub">The final system</h3>
+        <div class="shots">
+          <figure>
+            <img src="screenshots/now-after.png" width="1082" height="2995" loading="lazy"
+                 alt="Now screen with eight feeling buttons, Favorites, and Recently.">
+            <figcaption>1 · Pick a feeling</figcaption>
+          </figure>
+          <figure>
+            <img src="app-store/screenshots/02-suggestions.png" width="1320" height="2868" loading="lazy"
+                 alt="Results screen showing three suggested practices with time and goal chips.">
+            <figcaption>2 · Choose from three</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/detail-after.png" width="1082" height="2202" loading="lazy"
+                 alt="Cyclic Sighing detail screen with a Begin button and a filled favorite star.">
+            <figcaption>3 · Read and begin</figcaption>
+          </figure>
+          <figure>
+            <img src="app-store/screenshots/04-guided-session.png" width="1320" height="2868" loading="lazy"
+                 alt="Guided breathing session with a pacer and timer.">
+            <figcaption>4 · Guided session</figcaption>
+          </figure>
+          <figure>
+            <img src="app-store/screenshots/05-rate-how-it-felt.png" width="1320" height="2868" loading="lazy"
+                 alt="Finish screen asking 'How did that feel?' with four rating options.">
+            <figcaption>5 · Rate it</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Demo video -->
+    <section id="demo">
+      <div class="wrap">
+        <p class="eyebrow">Demo</p>
+        <h2>RESET in about three minutes</h2>
+        <div class="video">
+          <!-- Paste the YouTube or Drive embed here and delete the placeholder div, e.g.
+               <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="RESET demo video"
+                       allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe> -->
+          <div class="ph">[VIDEO: demo embed URL]<small>16:9 YouTube or Drive embed</small></div>
+        </div>
+        <p class="caption">Jake taps "Anxious", picks one of three short practices, follows the guided breathing, and rates how it felt.<br>
+          The next time he checks in, RESET's suggestions reflect what actually worked for him.</p>
+      </div>
+    </section>
+
+    <!-- 8. Usability findings -->
+    <section id="findings">
+      <div class="wrap">
+        <p class="eyebrow">Usability findings</p>
+        <h2>What testing told us, and what we'd change next</h2>
+
+        <h3 class="sub">Cognitive walkthroughs (4 sessions)</h3>
+        <div class="grid cols-4">
+          <div class="card"><span class="pill">Session 1</span><p><span class="ph-text">[FINDING]</span></p></div>
+          <div class="card"><span class="pill">Session 2</span><p><span class="ph-text">[FINDING]</span></p></div>
+          <div class="card"><span class="pill">Session 3</span><p><span class="ph-text">[FINDING]</span></p></div>
+          <div class="card"><span class="pill">Session 4</span><p><span class="ph-text">[FINDING]</span></p></div>
+        </div>
+
+        <h3 class="sub">Active Minds feedback</h3>
+        <div class="grid cols-2">
+          <div class="card">
+            <ul class="tight">
+              <li>Reminders for people with daily anxiety <span class="pill sand">Idea</span></li>
+              <li>An optional reflection after practices <span class="pill sand">Idea</span></li>
+              <li>Using the person's name <span class="pill sand">Idea</span></li>
+              <li>Look at the app Flourish for comparison <span class="pill sand">Idea</span></li>
+              <li>Favorites <span class="pill">Built</span></li>
+            </ul>
+            <p><span class="ph-text">[More Active Minds feedback]</span></p>
+          </div>
+          <div class="card tint-sage">
+            <h3>Built: Favorites</h3>
+            <p class="meta">A star on each practice, with favorites one tap away on the Now screen. Practices excluded by safety settings stay listed but can't be started.</p>
+            <div class="ba">
+              <figure>
+                <img src="screenshots/detail-before.png" width="1082" height="2202" loading="lazy" alt="Practice detail before Favorites: back arrow only.">
+                <figcaption>Before</figcaption>
+              </figure>
+              <figure>
+                <img src="screenshots/detail-after.png" width="1082" height="2202" loading="lazy" alt="Practice detail after Favorites: a filled star at the top right.">
+                <figcaption>After</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub">Next</h3>
+        <ol class="next">
+          <li><div><strong>App Store release.</strong> The iOS project and submission materials are drafted in the repo.</div></li>
+          <li><div><strong>Winter-quarter study with Active Minds.</strong> A multi-week study with student testers they recruit.</div></li>
+          <li><div><strong>Always-visible crisis resources.</strong> Today, crisis numbers (988) are on the Safety page, reached through the safety sheet. Next, a link visible on every screen.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 9. More -->
+    <section id="more" class="more">
+      <div class="wrap">
+        <p class="eyebrow">More</p>
+        <h2>Depth work</h2>
+        <div class="grid cols-3" style="margin-top:28px">
+          <div class="card tint-sage"><h3>Design space analysis</h3><span class="ph-text">[LINK: design space analysis]</span></div>
+          <div class="card tint-blue"><h3>Zine</h3><span class="ph-text">[LINK: zine]</span></div>
+          <div class="card tint-lavender"><h3>Paper prototype</h3><span class="ph-text">[LINK: paper prototype]</span></div>
+          <div class="card tint-sand"><h3>3-minute video</h3><span class="ph-text">[LINK: 3-minute video]</span></div>
+          <div class="card"><h3>Logo</h3><span class="ph-text">[LINK: logo]</span></div>
+          <div class="card tint-sage"><h3>Community partnership</h3><span class="ph-text">[LINK: community partnership]</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>CS 188 HCI · UCLA · Fall 2026</span>
+      <span>Sahil Puranik · Arya Somasundaram · Abhiram Godavarthy</span>
+    </div>
+  </footer>
+</body>
+</html>
