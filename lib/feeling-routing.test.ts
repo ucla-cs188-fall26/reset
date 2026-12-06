@@ -8,7 +8,7 @@ import { createProfile, recommend } from "./recommend"
 describe("eight-state routing", () => {
   it("offers exactly the requested states in order", () => {
     expect(FEELING_OPTIONS.map(o => o.label)).toEqual([
-      "Anxiety", "Frustration", "Loneliness", "Overwhelm", "Guilt", "Boredom", "Resentment", "Insecurity",
+      "Anxious", "Frustrated", "Lonely", "Overwhelmed", "Guilty", "Bored", "Resentful", "Insecure",
     ])
   })
   for (const { value: feeling } of FEELING_OPTIONS) {

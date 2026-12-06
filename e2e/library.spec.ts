@@ -25,7 +25,7 @@ for (const name of ["Kapalabhati", "4-7-8", "Alternate Nostril", "Sheetali", "Uj
 
 test("scroll past the top three and open another eligible practice", async ({ page }) => {
   await page.goto("/")
-  await page.getByRole("button", { name: "Overwhelm", exact: true }).click()
+  await page.getByRole("button", { name: "Overwhelmed", exact: true }).click()
   await expect(page.getByRole("listitem")).toHaveCount(3)
   const more = page.getByRole("region", { name: "More options" })
   await expect(more.getByRole("button").first()).toBeVisible()

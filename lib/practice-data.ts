@@ -1451,49 +1451,49 @@ export const PRACTICES: Practice[] = [
 export const FEELING_OPTIONS: { value: Feeling; label: string; feeling: string; impact: string }[] = [
   {
     "value": "anxious",
-    "label": "Anxiety",
+    "label": "Anxious",
     "feeling": "A persistent state of dread, worry, or nervousness about future uncertainties.",
     "impact": "It triggers physical tension, a racing heart, and overthinking, making it difficult to focus on the present moment."
   },
   {
     "value": "frustrated",
-    "label": "Frustration",
+    "label": "Frustrated",
     "feeling": "Aggravation that occurs when your efforts are blocked or goals are hindered.",
     "impact": "It often leads to irritability and can quickly escalate into anger if the obstacle isn\u2019t resolved."
   },
   {
     "value": "lonely",
-    "label": "Loneliness",
+    "label": "Lonely",
     "feeling": "A painful sense of emptiness stemming from a lack of meaningful connection or feeling misunderstood.",
     "impact": "It can occur even when surrounded by people, leading to feelings of isolation and alienation."
   },
   {
     "value": "overwhelmed",
-    "label": "Overwhelm",
+    "label": "Overwhelmed",
     "feeling": "The sensation that the demands on your time, energy, or emotions are far exceeding your capacity to cope.",
     "impact": "It causes mental paralysis, making even simple, everyday tasks feel monumentally difficult."
   },
   {
     "value": "guilt",
-    "label": "Guilt",
+    "label": "Guilty",
     "feeling": "A heavy internal remorse born from the belief that you have violated your own moral code or hurt someone else.",
     "impact": "It traps the mind in a cycle of self-blame, regret, and a desire to undo past actions."
   },
   {
     "value": "boredom",
-    "label": "Boredom",
+    "label": "Bored",
     "feeling": "A restless, empty state characterized by a lack of interest in your current environment or activities.",
     "impact": "It creates a frustrating paradox where you want to be engaged in something meaningful but lack the motivation or options to do so."
   },
   {
     "value": "resentment",
-    "label": "Resentment",
+    "label": "Resentful",
     "feeling": "A slow-burning, bitter anger directed at a person, group, or situation due to perceived unfair treatment.",
     "impact": "It eats away at peace of mind because it involves replaying past grievances over and over again."
   },
   {
     "value": "insecurity",
-    "label": "Insecurity",
+    "label": "Insecure",
     "feeling": "A profound lack of confidence accompanied by self-doubt and a fear of being judged or exposed as inadequate.",
     "impact": "It drives people to constantly compare themselves to others, creating social anxiety and a fear of failure."
   }

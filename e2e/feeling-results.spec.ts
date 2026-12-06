@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import { PRACTICES } from "../lib/practice-data"
 import { createProfile } from "../lib/recommend"
 
-for (const feeling of ["Anxiety", "Frustration", "Loneliness", "Overwhelm", "Guilt", "Boredom", "Resentment", "Insecurity"]) {
+for (const feeling of ["Anxious", "Frustrated", "Lonely", "Overwhelmed", "Guilty", "Bored", "Resentful", "Insecure"]) {
   test(`${feeling} still offers practices after three brief sessions`, async ({ page }) => {
     await page.addInitScript(state => localStorage.setItem("practice.app-state", JSON.stringify(state)), {
       version: 2,

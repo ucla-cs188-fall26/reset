@@ -11,14 +11,14 @@ test("core scenario screenshots", async ({ page }) => {
   await page.waitForTimeout(800)
   await shot(page, "01-check-in")
 
-  await page.getByRole("button", { name: "Boredom", exact: true }).click()
+  await page.getByRole("button", { name: "Bored", exact: true }).click()
   await expect(page.getByText("Explore a different kind of practice")).toBeVisible()
   await page.waitForTimeout(800)
   await shot(page, "02-suggestions")
 
   // A paced-breathing practice shows the pacer, which reads better in the store.
   await page.getByRole("button", { name: "Go back" }).click()
-  await page.getByRole("button", { name: "Overwhelm", exact: true }).click()
+  await page.getByRole("button", { name: "Overwhelmed", exact: true }).click()
   await page.getByText("Start practice").first().click()
   await expect(page.getByRole("button", { name: "Begin" })).toBeVisible()
   await page.waitForTimeout(800)
