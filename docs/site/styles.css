@@ -192,6 +192,18 @@ blockquote.statement {
 .gallery { display: grid; gap: 12px; margin-top: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); }
 .gallery .span-2 { grid-column: span 2; }
 
+.storyboard-title { margin-top: 36px; }
+.storyboard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 24px; }
+.storyboard-panel { min-width: 0; margin: 0; }
+.storyboard-panel a { display: block; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.storyboard-panel a:hover { border-color: var(--sage); }
+.storyboard-panel img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 12px; }
+.storyboard-panel figcaption { margin-top: 10px; font-size: 15px; }
+.storyboard-panel figcaption span { margin-right: 8px; color: var(--sage); font-weight: 600; }
+@media (max-width: 899px) { .storyboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 539px) { .storyboard-grid { grid-template-columns: minmax(0, 1fr); } }
+
+
 /* ---------- Prototypes ---------- */
 .proto { display: flex; flex-direction: column; gap: 12px; }
 .prototype-photo { display: block; width: 100%; height: auto; border-radius: 8px; }
