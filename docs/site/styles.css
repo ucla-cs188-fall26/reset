@@ -206,7 +206,8 @@ blockquote.statement {
 
 /* ---------- Prototypes ---------- */
 .proto { display: flex; flex-direction: column; gap: 12px; }
-.prototype-photo { display: block; width: 100%; height: auto; border-radius: 8px; }
+.proto > a { align-self: center; }
+.prototype-photo { display: block; width: 100%; max-width: 220px; height: auto; border-radius: 8px; }
 .proto > a:focus-visible { outline: 2px solid var(--sage); outline-offset: 4px; }
 .proto .label { display: flex; align-items: center; gap: 10px; }
 .proto .letter {
