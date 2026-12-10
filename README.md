@@ -40,6 +40,8 @@ The CS 188 project site is a single static page served by GitHub Pages from the 
 
 ## Core usage scenarios
 
+On the Now screen, you can also describe how you feel in the text field above the feeling buttons and select **Find practices** (or press Enter). Common feelings and goals, including tiredness, sadness, sleep, and focus, are matched locally to the existing recommendation engine. This uses phrase matching, not unrestricted natural-language understanding. Unmatched descriptions show a prompt to rephrase; safety preferences still apply. The description is shown with the results and is not added to saved history.
+
 Our persona is **Jake**, a stressed college freshman who has a few minutes between classes and no patience for setup.
 
 ### Scenario 1: Start a practice right now

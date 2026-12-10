@@ -9,6 +9,7 @@ import { GOAL_OPTIONS, TIME_OPTIONS, type Goal, type Feeling } from "@/lib/pract
 import type { Recommendation } from "@/lib/recommend"
 
 export function ResultsScreen({
+  description,
   feeling,
   recommendations,
   more = [],
@@ -22,6 +23,7 @@ export function ResultsScreen({
   onOpen,
   onBack,
 }: {
+  description?: string
   feeling?: Feeling
   recommendations: Recommendation[]
   more?: Recommendation[]
@@ -59,6 +61,7 @@ export function ResultsScreen({
           {recommendations.length === 3 ? "Three things that may help." : recommendations.length === 0 ? "Let’s find something that fits." : "Something that may help."}
         </h1>
         {feeling && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{FEELING_SUPPORT[feeling]}</p>}
+        {description && <p className="mt-3 break-words text-sm text-muted-foreground">You shared: “{description}”</p>}
       </motion.header>
 
       {/* Refinement happens here, after a recommendation exists — never before it. */}

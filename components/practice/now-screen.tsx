@@ -8,6 +8,8 @@ import { accentBg } from "./ui-kit"
 import { FEELING_OPTIONS, type Accent, type Feeling, type IconName, type RecentEntry } from "@/lib/practice-data"
 import type { Profile } from "@/lib/recommend"
 import { unavailableReason, type FavoriteEntry } from "@/lib/favorites"
+import { interpretFeelingInput } from "@/lib/feeling-input"
+import type { NowAnswers } from "@/lib/recommend"
 
 function greeting(hour: number): string {
   if (hour < 12) return "Good morning"
@@ -57,6 +59,7 @@ export function NowScreen({
   recents,
   favorites = [],
   onChooseFeeling,
+  onDescribeFeeling,
   onProfileChange,
   onOpenRecent,
   onBrowse,
@@ -67,6 +70,7 @@ export function NowScreen({
   /** Every starred practice, including ones current settings exclude. */
   favorites?: (FavoriteEntry & { duration: number })[]
   onChooseFeeling: (feeling: Feeling) => void
+  onDescribeFeeling?: (answers: NowAnswers, description: string) => void
   onProfileChange: (next: Profile) => void
   /** Opens a practice from Favorites or Recently. */
   onOpenRecent: (practiceId: string) => void
@@ -74,6 +78,8 @@ export function NowScreen({
   now?: Date
 }) {
   const [safetyOpen, setSafetyOpen] = useState(false)
+  const [description, setDescription] = useState("")
+  const [inputError, setInputError] = useState("")
   const hasSafetyInfo =
     profile.considerations.length > 0 || profile.limitations.length > 0 || profile.religiousOptIn
 
@@ -91,9 +97,33 @@ export function NowScreen({
           How are you right now?
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          Pick one. We&apos;ll find something that fits.
+          Describe how you feel, or pick a feeling below.
         </p>
       </motion.header>
+
+      {onDescribeFeeling && (
+        <form className="mt-6" onSubmit={(event) => {
+          event.preventDefault()
+          const interpreted = interpretFeelingInput(description)
+          if (!interpreted) {
+            setInputError("We couldn’t match that yet. Try describing a feeling or goal, like tired, lonely, sleep, or focus, or choose a feeling below.")
+            return
+          }
+          setInputError("")
+          onDescribeFeeling(interpreted, description.trim())
+        }}>
+          <label htmlFor="feeling-description" className="mb-2 block text-sm font-medium text-foreground">How are you feeling?</label>
+          <input id="feeling-description" type="search" maxLength={300} value={description}
+            onChange={(event) => { setDescription(event.target.value); setInputError("") }}
+            placeholder="e.g. I’m exhausted and can’t sleep"
+            aria-describedby={inputError ? "feeling-input-error" : "feeling-input-help"}
+            aria-invalid={Boolean(inputError)}
+            className="min-h-12 w-full rounded-lg border border-border bg-card px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" />
+          <p id="feeling-input-help" className="mt-2 text-sm text-muted-foreground">Matches common feelings and goals on your device.</p>
+          {inputError && <p id="feeling-input-error" role="alert" className="mt-2 text-sm text-foreground">{inputError}</p>}
+          <button type="submit" disabled={!description.trim()} className="mt-3 min-h-11 w-full rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Find practices</button>
+        </form>
+      )}
 
       <motion.div
         initial={{ opacity: 0, y: 14 }}

@@ -34,6 +34,7 @@ export default function Page() {
   const [hydrated, setHydrated] = useState(false)
   const [profile, setProfile] = useState<Profile>(createProfile())
   const [answers, setAnswers] = useState<NowAnswers>({})
+  const [description, setDescription] = useState("")
   const [askedAt, setAskedAt] = useState(0)
   const [discoveryExclude, setDiscoveryExclude] = useState<string[]>([])
   const [active, setActive] = useState<{ practice: Practice; duration: number } | null>(null)
@@ -114,6 +115,7 @@ export default function Page() {
   }, [])
 
   function chooseFeeling(feeling: Feeling) {
+    setDescription("")
     setDiscoveryExclude([])
     setAnswers({ feeling })
     setAskedAt(Date.now())
@@ -197,6 +199,13 @@ export default function Page() {
                 })}
                 favorites={favoriteEntries(favorites, effectiveProfile).map(entry => ({ ...entry, duration: directDuration(entry.practice) }))}
                 onChooseFeeling={chooseFeeling}
+                onDescribeFeeling={(interpreted, text) => {
+                  setDescription(text)
+                  setDiscoveryExclude([])
+                  setAnswers(interpreted)
+                  setAskedAt(Date.now())
+                  setScreen("results")
+                }}
                 onBrowse={() => setScreen("library")}
                 onProfileChange={setProfile}
                 onOpenRecent={(id) => {
@@ -209,6 +218,7 @@ export default function Page() {
 
             {screen === "results" && (
               <ResultsScreen
+                description={description}
                 feeling={answers.feeling}
                 recommendations={recommendations.slice(0, 3)}
                 more={recommendations.slice(3)}
