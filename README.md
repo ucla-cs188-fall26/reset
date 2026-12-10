@@ -1,5 +1,7 @@
 # RESET
 
+![RESET logo](public/reset-logo.png)
+
 RESET recommends a short wellness practice (breathwork, meditation, movement, reflection) for how you feel right now, and adapts its suggestions to how each practice actually worked for you.
 
 The current build's on-screen name is "Practice" and its Android application ID is the placeholder `com.example.practice`. Both will change before store release.
