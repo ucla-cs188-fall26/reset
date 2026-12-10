@@ -1,5 +1,7 @@
 # RESET
 
+![RESET logo](public/reset-logo.png)
+
 RESET recommends a short wellness practice (breathwork, meditation, movement, reflection) for how you feel right now, and adapts its suggestions to how each practice actually worked for you. You can also browse and search the full library and star favorites for one-tap access.
 
 No account, API key, backend, or environment variables are required. All data stays on the device.
