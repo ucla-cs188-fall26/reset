@@ -234,6 +234,9 @@ blockquote.statement {
 .more-link { margin: 6px 0 0; font-size: 15px; }
 
 /* ---------- Findings ---------- */
+.walk .meta { margin-top: 10px; }
+.walk p + p:not(.meta) { margin-top: 12px; }
+.span-all { grid-column: 1 / -1; }
 ol.next { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 12px; }
 ol.next li { counter-increment: n; display: flex; gap: 14px; align-items: flex-start; }
 ol.next li::before {
